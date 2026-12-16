@@ -4,7 +4,7 @@
 
 Extensión local de cámara y timelapses para **Creality SPARKX i7**, pensada para Fluidd, incluso en la pestaña Device de OrcaSlicer. Usa la cámara WebRTC, los controles de luz, la grabación y los archivos MP4 nativos de la impresora.
 
-**Estado: v1.2.0-beta.1 — primera versión preliminar pública.** La interfaz anterior v1.1.1, los controles nativos de timelapse y las rutas de video fueron probados en una SPARKX i7 real con firmware **1.1.5.10**, incluida una impresión desde OrcaSlicer 2.5.4 que produjo un MP4. El instalador independiente y el mecanismo de reversión de esta beta pasaron pruebas sin conexión, pero todavía no fueron validados en una impresora física con firmware limpio. No se probaron otros firmwares, plataformas ni modelos. Hacé una copia de seguridad y ejecutá primero la comprobación.
+**Estado: v1.2.0-beta.1 — primera versión preliminar pública.** La interfaz anterior v1.1.1, los controles nativos de timelapse y las rutas de video fueron probados en una SPARKX i7 real con firmware **1.1.5.10**, incluida una impresión desde OrcaSlicer 2.5.4 que produjo un MP4. La actualización desde v1.1.1 a esta beta pública y la reversión a la versión anterior se probaron correctamente en esa impresora física, sin reiniciar Moonraker ni recargar nginx. Todavía no se probó una instalación limpia con la configuración original del firmware. No se probaron otros firmwares, plataformas ni modelos. Hacé una copia de seguridad y ejecutá primero la comprobación.
 
 ## Funciones
 

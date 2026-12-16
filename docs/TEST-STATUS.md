@@ -7,6 +7,9 @@
 | OrcaSlicer 2.5.4 job → native MP4 | Confirmed. |
 | Native gallery list, MP4 and cover HTTP routes | Confirmed with prior v1.1.x. |
 | v1.2.0-beta.1 synthetic page/nginx/Moonraker signatures, locale parity, transaction/rollback simulations | Offline tests passed. |
+| v1.2.0-beta.1 upgrade from v1.1.1 on SPARKX i7, firmware 1.1.5.10 | Passed: preflight, backup, media HTTP verification and camera registration; no Moonraker restart or nginx reload. |
+| v1.2.0-beta.1 rollback on the same printer | Passed: backup and rollback completed, without restarting Moonraker or reloading nginx. |
+| v1.2.0-beta.1 full localized UI verification on hardware | Pending. |
 | v1.2.0-beta.1 first installation on clean hardware | Not yet tested. |
 | Other firmware versions, printers and client OS versions | Not tested. |
 

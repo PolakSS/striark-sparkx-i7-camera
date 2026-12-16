@@ -8,6 +8,12 @@
 
 **ES:** Instalador independiente para firmas conocidas de Moonraker antiguo y nginx; actualización desde v1.0/v1.1.x; IP explícita; interfaz y guías en tres idiomas; copias privadas y reversión protegida; pruebas sintéticas sin conexión. La instalación limpia de esta versión aún no fue validada en hardware.
 
+**Hardware validation / Проверка на принтере / Validación en hardware (2026-12-16):**
+
+- EN: Upgrade from v1.1.1 and rollback completed on a real SPARKX i7 with firmware 1.1.5.10, without restarting Moonraker or reloading nginx. Fresh installation and all localized UI behaviors remain to be verified on hardware.
+- RU: Обновление с v1.1.1 и откат выполнены на реальном SPARKX i7 с прошивкой 1.1.5.10, без перезапуска Moonraker и перезагрузки nginx. Чистая установка и полная проверка локализованного интерфейса на принтере ещё предстоят.
+- ES: Actualización desde v1.1.1 y reversión completadas en una SPARKX i7 real con firmware 1.1.5.10, sin reiniciar Moonraker ni recargar nginx. Queda pendiente verificar la instalación limpia y todas las funciones de la interfaz localizada en hardware.
+
 ## 1.1.1 — Prior private hardware-tested UI / Прежняя проверенная версия интерфейса / Interfaz privada anterior probada en hardware
 
 Reserved space for Fluidd's camera label and fullscreen control. Native time-lapse playback, covers, gallery, LED and capture counter implemented in v1.1.x. Tested on an i7 running 1.1.5.10. These builds are not distributed separately because they were tailored to one local setup. The public beta derives from this work.
