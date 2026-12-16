@@ -12,7 +12,11 @@
 | v1.2.0-beta.1 Russian UI: manual live playback, gallery and MP4 playback | Maintainer screenshots confirm these views on the real printer; full localized UI/function verification still pending. |
 | v1.2.0-beta.1 first installation on clean hardware | Not yet tested. |
 | Windows 10/11 PowerShell and native OpenSSH client | Earlier Windows/Python 3.12 offline CI passed. Real printer SSH, installation and embedded Orca video not yet tested from Windows. |
-| Direct SSH-shell `--on-printer` mode | Added; offline tests for local execution, rollback payload and safety checks. Physical printer test pending. |
+| Direct SSH-shell `--on-printer`: ZIP download and extraction | Passed on the real SPARKX i7 with firmware 1.1.5.10 and built-in Python 3.9.12; Git and a standalone unzip utility were absent. No extra packages were installed. |
+| Direct SSH-shell `--on-printer`: preflight, camera registration change to Spanish and rollback | Passed on the already patched printer. Video and cover HTTP verification succeeded; no Moonraker restart or nginx reload. Rollback restored the previous registration. |
+| v1.2.0-beta.1 Spanish UI: gallery and MP4 playback | Maintainer screenshots confirm the gallery, playback and Spanish download button. Full localized UI/function verification remains pending. |
+| Direct Git clone on the printer; first install using `--on-printer` on factory configuration | Not tested. |
+| Offline CI for direct SSH mode (17 tests) | Passed on Ubuntu/Python 3.8 and 3.12 and Windows/Python 3.12. |
 | Other firmware versions, printers and client OS versions | Not tested. |
 
 EN: Publish real screenshots only after checking that no private settings, network details, identifying account names or serial numbers are visible. Label the software version and hardware actually used.

@@ -4,7 +4,7 @@
 
 A local camera and time-lapse extension for **Creality SPARKX i7**, designed for the Fluidd interface embedded in OrcaSlicer. It uses the printer's existing WebRTC camera, lighting controls, native recording and MP4 files.
 
-**Status: v1.2.0-beta.1 — first public preview.** The earlier v1.1.1 interface, native time-lapse APIs and media routes were tested on a real SPARKX i7 running firmware **1.1.5.10**, including an OrcaSlicer 2.5.4 print that produced an MP4. The public beta successfully upgraded v1.1.1 and rolled back to the previous version on that physical printer; both operations completed without restarting Moonraker or reloading nginx. A fresh installation on a printer with the original firmware configuration has not yet been tested. Other firmware, platforms and printers are unverified. Back up and use the preflight first.
+**Status: v1.2.0-beta.1 — first public preview.** The earlier v1.1.1 interface, native time-lapse APIs and media routes were tested on a real SPARKX i7 running firmware **1.1.5.10**, including an OrcaSlicer 2.5.4 print that produced an MP4. The public beta successfully upgraded v1.1.1 and rolled back to the previous version on that physical printer; both operations completed without restarting Moonraker or reloading nginx. The recommended SSH-only ZIP workflow was also tested on the same printer with its built-in Python 3.9.12, without Git or unzip: download, extraction, preflight, a camera-language registration change to Spanish, media verification and rollback all succeeded. No services were restarted. A fresh installation on a printer with the original firmware configuration has not yet been tested. Other firmware, platforms and printers are unverified. Back up and use the preflight first.
 
 ## Features
 
@@ -20,13 +20,13 @@ A local camera and time-lapse extension for **Creality SPARKX i7**, designed for
 
 - SPARKX i7 on your local network, with working **root SSH access that you are authorized to use**. Obtain access using the printer's supported procedure; this project does not unlock or bypass authentication.
 - Working local Fluidd on port 4408 and Moonraker on 7125. The existing native camera page on 8000 and Creality control WebSocket on 9999 must work. Verify the firmware version from the printer.
-- Choose either Python 3.8+ and an OpenSSH client on your computer, or an authorized root SSH session (including PuTTY) and the printer's existing Python 3.8+. No pip packages are needed. Installation directly on the printer and installation from a Windows PC still need hardware validation.
+- Recommended: an authorized root SSH session (including PuTTY) and the printer's existing Python 3.8+. No Python, Git or pip packages are needed on the PC. The alternative PC-based method requires Python 3.8+ and OpenSSH on your computer; hardware installation from a Windows PC in that mode is still untested.
 - Keep the printer idle and do not start a print while installing or rolling back. Retain your own configuration backup. Firmware files can change after an update.
 - Do **not** expose these ports to the Internet. The printer's existing local APIs and added media URLs are not protected by new authentication.
 
-## SSH-only installation — run on the printer (including PuTTY)
+## Recommended installation — SSH and ZIP on the printer (including PuTTY)
 
-This option needs no Python, Git or installer on your PC, only an authorized SSH client. It uses the same compatibility checks, backup and rollback code as the PC-based method. **This transport is new and has not yet been tested on a physical printer.** Keep the printer idle throughout. Use the printer's LAN address, not localhost.
+This option needs no Python, Git or installer on your PC, only an authorized SSH client. It uses the same compatibility checks, backup and rollback code as the PC-based method. **The ZIP workflow, preflight, language registration change and rollback were verified on a real SPARKX i7 running firmware 1.1.5.10 and Python 3.9.12; a fresh factory-configuration installation is not yet verified.** Keep the printer idle throughout. Use the printer's LAN address, not localhost.
 
 From your PC, connect with `ssh root@192.168.1.100` (replace the example), or open an SSH session in PuTTY using the same address and authorized root account. Verify the SSH host fingerprint before accepting it. Run the following commands **inside the printer's SSH shell**, not on your PC:
 
@@ -36,17 +36,9 @@ command -v git
 df -h /mnt/UDISK
 ```
 
-Python 3.8+ and enough free space on the mounted data volume are required. Git and Internet access on the printer are optional:
+Python 3.8+ and enough free space on the mounted data volume are required. Git and a separate unzip utility are not needed. On the tested printer, Git was absent. Choose the following ZIP approach first:
 
-- **If Git is available and the printer can reach GitHub over HTTPS:**
-
-  ```sh
-  cd /mnt/UDISK && git clone --depth 1 https://github.com/PolakSS/striark-sparkx-i7-camera.git striark-camera-source && cd striark-camera-source
-  ```
-
-  Stop if the command fails or that directory already exists. For an existing clone, enter it and use `git pull --ff-only` to update.
-
-- **If Git is missing:** [download the complete ZIP](https://github.com/PolakSS/striark-sparkx-i7-camera/archive/refs/heads/main.zip) to the printer using Python's standard library (requires working HTTPS certificate verification and Internet access):
+- **Recommended: download the ZIP using built-in Python.** [Download the complete ZIP](https://github.com/PolakSS/striark-sparkx-i7-camera/archive/refs/heads/main.zip) to the printer using Python's standard library (requires working HTTPS certificate verification and Internet access):
 
   ```sh
   mkdir /mnt/UDISK/striark-camera-zip && cd /mnt/UDISK/striark-camera-zip
@@ -59,6 +51,16 @@ Python 3.8+ and enough free space on the mounted data volume are required. Git a
   ```
 
   If the printer cannot reach GitHub, download the ZIP on your PC instead and transfer it as `source.zip` to the newly created directory using an authorized SCP/SFTP client (e.g. WinSCP, if the printer supports its selected protocol). Then run the extraction and `cd` steps above. Do not install Git or extra packages on the printer, bypass TLS verification, or run a downloaded shell script blindly. If transfer is unavailable, use the PC-based installation below.
+
+- **Optional alternative (not tested on the printer): Git**, if it is already installed and the printer can reach GitHub over HTTPS:
+
+  ```sh
+  cd /mnt/UDISK && git clone --depth 1 https://github.com/PolakSS/striark-sparkx-i7-camera.git striark-camera-source && cd striark-camera-source
+  ```
+
+  Stop if the command fails or that directory already exists. For an existing clone, enter it and use `git pull --ff-only` to update.
+
+For ZIP-based updates, download and extract the new archive into a new directory rather than overwriting the existing source. Keep the previous source and backups.
 
 Review the downloaded source, then use the **actual LAN IPv4 of this printer** in the following commands. First run the check; install only if it succeeds.
 
@@ -78,9 +80,9 @@ python3 install.py 192.168.1.100 --on-printer --rollback BACKUP_ID_FROM_INSTALLE
 
 This restores the previous transaction state, not necessarily original firmware. Keep the source and backup; use the precise ID printed by your installation.
 
-## Windows 10/11 — setup without PuTTY
+## Alternative: PC-based Windows 10/11 installation
 
-You don't need Git, WSL, PuTTY or a Linux terminal. Use a normal PowerShell window on your PC, not a shell on the printer.
+For most Windows users, the recommended SSH/ZIP method above only requires PowerShell's OpenSSH client (or PuTTY). If you cannot download or transfer the ZIP to the printer, use this alternative PC-based Python installer. You don't need Git, WSL or a Linux terminal. Run the following in normal PowerShell on your PC, not in the printer's shell.
 
 1. Install [Python for Windows](https://www.python.org/downloads/windows/) (Python 3.12 is a good choice for this beta). Reopen PowerShell and check:
 

@@ -4,7 +4,7 @@
 
 Extensión local de cámara y timelapses para **Creality SPARKX i7**, pensada para Fluidd, incluso en la pestaña Device de OrcaSlicer. Usa la cámara WebRTC, los controles de luz, la grabación y los archivos MP4 nativos de la impresora.
 
-**Estado: v1.2.0-beta.1 — primera versión preliminar pública.** La interfaz anterior v1.1.1, los controles nativos de timelapse y las rutas de video fueron probados en una SPARKX i7 real con firmware **1.1.5.10**, incluida una impresión desde OrcaSlicer 2.5.4 que produjo un MP4. La actualización desde v1.1.1 a esta beta pública y la reversión a la versión anterior se probaron correctamente en esa impresora física, sin reiniciar Moonraker ni recargar nginx. Todavía no se probó una instalación limpia con la configuración original del firmware. No se probaron otros firmwares, plataformas ni modelos. Hacé una copia de seguridad y ejecutá primero la comprobación.
+**Estado: v1.2.0-beta.1 — primera versión preliminar pública.** La interfaz anterior v1.1.1, los controles nativos de timelapse y las rutas de video fueron probados en una SPARKX i7 real con firmware **1.1.5.10**, incluida una impresión desde OrcaSlicer 2.5.4 que produjo un MP4. La actualización desde v1.1.1 a esta beta pública y la reversión a la versión anterior se probaron correctamente en esa impresora física, sin reiniciar Moonraker ni recargar nginx. En esa misma impresora también se probó el método recomendado por SSH y ZIP con Python 3.9.12 incorporado, sin Git ni unzip: descarga, extracción, comprobación previa, cambio del registro de la cámara al español, verificación de multimedia y reversión correctos. No se reiniciaron servicios. Todavía no se probó una instalación limpia con la configuración original del firmware. No se probaron otros firmwares, plataformas ni modelos. Hacé una copia de seguridad y ejecutá primero la comprobación.
 
 ## Funciones
 
@@ -20,13 +20,13 @@ Extensión local de cámara y timelapses para **Creality SPARKX i7**, pensada pa
 
 - Una SPARKX i7 en tu red local con **acceso root por SSH autorizado**. Obtenelo por el procedimiento admitido por la impresora; el proyecto no desbloquea la impresora ni evita la autenticación.
 - Fluidd local (puerto 4408), Moonraker (7125), la página de cámara nativa (8000) y WebSocket de Creality (9999) funcionando. Comprobá la versión del firmware desde la impresora.
-- Elegí Python 3.8+ y un cliente OpenSSH en tu computadora, o una sesión SSH root autorizada (incluido PuTTY) y el Python 3.8+ que ya tiene la impresora. No hacen falta paquetes pip. La instalación directamente desde la impresora y desde una computadora Windows todavía no fue verificada en hardware real.
+- Se recomienda una sesión SSH root autorizada (incluido PuTTY) y el Python 3.8+ que ya tiene la impresora. No necesitás Python, Git ni paquetes pip en tu PC. El método alternativo desde la computadora requiere Python 3.8+ y OpenSSH en la PC; todavía no se probó ese método desde Windows en hardware real.
 - Dejá la impresora inactiva y no inicies una impresión durante la instalación o reversión. Conservá tu propia copia de la configuración. Las actualizaciones de firmware pueden modificar los archivos del sistema.
 - **No expongas esos puertos a Internet.** Las API locales existentes y las rutas de multimedia añadidas no tienen una autenticación nueva.
 
-## Instalación directa por SSH (incluido PuTTY)
+## Instalación recomendada — SSH y ZIP en la impresora (incluido PuTTY)
 
-No necesitás Python, Git ni un instalador en tu computadora: alcanza con un cliente SSH. Se utilizan las mismas comprobaciones de compatibilidad, copias y reversión que en la instalación desde la PC. **Este modo nuevo todavía no se probó en una impresora física.** Dejá la impresora inactiva y usá su IP de la red local, no localhost.
+No necesitás Python, Git ni un instalador en tu computadora: alcanza con un cliente SSH. Se utilizan las mismas comprobaciones de compatibilidad, copias y reversión que en la instalación desde la PC. **El método ZIP, la comprobación previa, el cambio de idioma del registro y la reversión se verificaron en una SPARKX i7 real con firmware 1.1.5.10 y Python 3.9.12; todavía falta probar una instalación con la configuración original del firmware.** Dejá la impresora inactiva y usá su IP de la red local, no localhost.
 
 Conectate desde tu computadora con `ssh root@192.168.1.100` (reemplazá la dirección de ejemplo) o abrí una sesión SSH en PuTTY con la misma dirección y tu cuenta root autorizada. Verificá la huella SSH con una fuente confiable antes de aceptarla. Ejecutá los siguientes comandos **en la consola SSH de la impresora**, no en tu PC:
 
@@ -36,17 +36,9 @@ command -v git
 df -h /mnt/UDISK
 ```
 
-Se requieren Python 3.8+ y espacio libre en el volumen de datos montado. Git y el acceso directo a Internet son opcionales:
+Se requieren Python 3.8+ y espacio libre en el volumen de datos montado. No hacen falta Git ni un programa unzip separado. La impresora probada no tenía Git. Elegí primero el método ZIP:
 
-- **Si Git está disponible y la impresora puede acceder a GitHub por HTTPS:**
-
-  ```sh
-  cd /mnt/UDISK && git clone --depth 1 https://github.com/PolakSS/striark-sparkx-i7-camera.git striark-camera-source && cd striark-camera-source
-  ```
-
-  Si falla el comando o ya existe esa carpeta, detenete. Para actualizar un clon existente, entrá en su carpeta y ejecutá `git pull --ff-only`.
-
-- **Si falta Git:** podés descargar el [ZIP completo](https://github.com/PolakSS/striark-sparkx-i7-camera/archive/refs/heads/main.zip) en la impresora con la biblioteca estándar de Python (requiere acceso a Internet y verificación HTTPS funcional):
+- **Recomendado: descargar el ZIP con Python incorporado.** Podés descargar el [ZIP completo](https://github.com/PolakSS/striark-sparkx-i7-camera/archive/refs/heads/main.zip) en la impresora con la biblioteca estándar de Python (requiere acceso a Internet y verificación HTTPS funcional):
 
   ```sh
   mkdir /mnt/UDISK/striark-camera-zip && cd /mnt/UDISK/striark-camera-zip
@@ -59,6 +51,16 @@ Se requieren Python 3.8+ y espacio libre en el volumen de datos montado. Git y e
   ```
 
   Si la impresora no puede acceder a GitHub, descargá el ZIP en tu PC y transferilo como `source.zip` a la carpeta nueva usando un cliente SCP/SFTP autorizado (por ejemplo, WinSCP, si la impresora admite el protocolo seleccionado). Después ejecutá los pasos de extracción y cambio de carpeta del comando anterior. No instales Git ni paquetes adicionales en la impresora, no desactives la verificación TLS ni ejecutes scripts de shell descargados a ciegas. Si la transferencia no está disponible, usá la instalación desde la computadora descrita abajo.
+
+- **Alternativa opcional (no probada en la impresora): Git**, si ya está instalado y la impresora puede acceder a GitHub por HTTPS:
+
+  ```sh
+  cd /mnt/UDISK && git clone --depth 1 https://github.com/PolakSS/striark-sparkx-i7-camera.git striark-camera-source && cd striark-camera-source
+  ```
+
+  Si falla el comando o ya existe esa carpeta, detenete. Para actualizar un clon existente, entrá en su carpeta y ejecutá `git pull --ff-only`.
+
+Para actualizar mediante ZIP, descargá y extraé el archivo nuevo en otra carpeta, sin sobrescribir los archivos anteriores. Conservá las fuentes anteriores y las copias de seguridad.
 
 Revisá el código descargado y reemplazá la IP de ejemplo por **la IPv4 real de esta impresora en la red local**. Primero ejecutá la comprobación; instalá únicamente si pasa:
 
@@ -78,9 +80,9 @@ python3 install.py 192.168.1.100 --on-printer --rollback BACKUP_ID_FROM_INSTALLE
 
 Se restaura el estado anterior a la transacción, no necesariamente el firmware original. Conservá los archivos fuente y las copias, y usá el ID exacto de tu instalación.
 
-## Windows 10/11 — instalación sin PuTTY
+## Alternativa: instalación desde una computadora Windows 10/11
 
-No necesitás Git, WSL, PuTTY ni una terminal Linux. Usá una ventana normal de PowerShell en la computadora, no la consola de la impresora.
+Para la mayoría de los usuarios de Windows basta el cliente OpenSSH en PowerShell (o PuTTY) para usar el método recomendado por SSH y ZIP de arriba. Si no podés descargar o transferir el ZIP a la impresora, usá este instalador alternativo de Python desde la PC. No necesitás Git, WSL ni una terminal Linux. Ejecutá los comandos siguientes en PowerShell normal en la computadora, no en la consola de la impresora.
 
 1. Instalá [Python para Windows](https://www.python.org/downloads/windows/) (Python 3.12 es una buena opción para esta beta). Volvé a abrir PowerShell y comprobá:
 
