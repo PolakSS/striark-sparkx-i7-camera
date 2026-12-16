@@ -16,7 +16,7 @@
 - Never commit real printer IP addresses, serial numbers, SSH keys, logs, G-code, print history, vendor code, or printer backups. Tests and screenshots use synthetic data.
 
 ## Structure
-- `install.py`: local CLI, printer page validation and SSH wrapper.
+- `install.py`: CLI, printer page validation, SSH wrapper, and explicit `--on-printer` mode. The on-printer mode must check authorized root, the Creality data mount and local IPv4 ownership, then use the identical guarded transaction. Never bypass these checks or require installing packages on the printer.
 - `src/remote.py`: guarded remote installation/rollback.
 - `src/camera.html`: original localized UI layer.
 - `tests/`: offline compatibility and transaction tests.

@@ -20,6 +20,12 @@
 - RU: Добавлена инструкция для Windows 10/11 через ZIP, PowerShell, Python и OpenSSH; настроены офлайн-тесты Windows и тесты подготовки данных для SSH. Проверка реального принтера с Windows ещё предстоит.
 - ES: Se añadieron instrucciones para Windows 10/11 con ZIP, PowerShell, Python y OpenSSH, CI sin conexión en Windows y pruebas de preparación de datos para SSH. Falta verificar el hardware desde Windows.
 
+**SSH-shell onboarding / Установка внутри SSH-сеанса / Instalación desde una sesión SSH:**
+
+- EN: Added explicit `--on-printer` execution with root, data-volume and local-address guards, reusing the exact same transaction code without nested SSH. Git/ZIP acquisition options and offline tests added; physical test pending. The earlier Windows/Python 3.12 offline CI passed.
+- RU: Добавлен явный режим `--on-printer` с проверками root, раздела данных и принадлежности IP; тот же код транзакций без второго SSH. Описаны варианты Git/ZIP, добавлены офлайн-тесты; проверка на принтере предстоит. Предыдущие тесты Windows/Python 3.12 прошли.
+- ES: Se añadió `--on-printer` con comprobaciones de root, volumen de datos y dirección local, reutilizando la misma transacción sin otra conexión SSH. Opciones Git/ZIP y pruebas sin conexión; falta la prueba física. El CI anterior de Windows/Python 3.12 pasó.
+
 ## 1.1.1 — Prior private hardware-tested UI / Прежняя проверенная версия интерфейса / Interfaz privada anterior probada en hardware
 
 Reserved space for Fluidd's camera label and fullscreen control. Native time-lapse playback, covers, gallery, LED and capture counter implemented in v1.1.x. Tested on an i7 running 1.1.5.10. These builds are not distributed separately because they were tailored to one local setup. The public beta derives from this work.

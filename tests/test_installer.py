@@ -118,6 +118,77 @@ class LocalCliTests(unittest.TestCase):
         self.assertIn("ROLLBACK = 'synthetic-id'",kwargs["input"].decode("utf-8"))
         self.assertIn("HTML = None",kwargs["input"].decode("utf-8"))
 
+    def test_on_printer_preflight_uses_same_payload_without_ssh(self):
+        argv=["install.py","192.0.2.1","--on-printer","--check","--lang","ru"]
+        with patch.object(installer.sys,"argv",argv), \
+                patch.object(installer,"require_on_printer") as guard, \
+                patch.object(installer.OPENER,"open") as opener, \
+                patch.object(installer.subprocess,"run") as run:
+            opener.return_value.__enter__.return_value.read.return_value=VENDOR_FIXTURE.encode("utf-8")
+            installer.main()
+        guard.assert_called_once_with("192.0.2.1")
+        args,kwargs=run.call_args
+        self.assertEqual(args[0],[installer.sys.executable,"-"])
+        script=kwargs["input"].decode("utf-8")
+        self.assertIn("HOST = '192.0.2.1'",script)
+        self.assertIn("CHECK = True",script)
+        self.assertIn("UI_LANG = 'ru'",script)
+        compile(script,"local_payload.py","exec")
+
+    def test_on_printer_rollback_uses_same_payload_without_camera_fetch(self):
+        argv=["install.py","192.0.2.1","--on-printer","--rollback","synthetic-id"]
+        with patch.object(installer.sys,"argv",argv), \
+                patch.object(installer,"require_on_printer") as guard, \
+                patch.object(installer.OPENER,"open") as opener, \
+                patch.object(installer.subprocess,"run") as run:
+            installer.main()
+        guard.assert_called_once_with("192.0.2.1")
+        opener.assert_not_called()
+        args,kwargs=run.call_args
+        self.assertEqual(args[0],[installer.sys.executable,"-"])
+        self.assertIn("ROLLBACK = 'synthetic-id'",kwargs["input"].decode("utf-8"))
+
+    def test_on_printer_rejects_non_root_without_network(self):
+        argv=["install.py","192.0.2.1","--on-printer","--check"]
+        with patch.object(installer.sys,"argv",argv), \
+                patch.object(installer.sys,"platform","linux"), \
+                patch.object(installer.os,"geteuid",return_value=1000,create=True), \
+                patch.object(installer.OPENER,"open") as opener, \
+                patch.object(installer.subprocess,"run") as run:
+            with self.assertRaisesRegex(RuntimeError,"authorized root"):
+                installer.main()
+        opener.assert_not_called()
+        run.assert_not_called()
+
+    def test_on_printer_rejects_missing_volume(self):
+        with patch.object(installer.sys,"platform","linux"), \
+                patch.object(installer.os,"geteuid",return_value=0,create=True), \
+                patch.object(installer.os.path,"ismount",return_value=False), \
+                patch.object(installer.socket,"socket") as sock:
+            with self.assertRaisesRegex(RuntimeError,"volume"):
+                installer.require_on_printer("192.0.2.1")
+        sock.assert_not_called()
+
+    def test_on_printer_rejects_loopback_and_nonlocal_addresses(self):
+        with patch.object(installer.sys,"platform","linux"), \
+                patch.object(installer.os,"geteuid",return_value=0,create=True), \
+                patch.object(installer.os.path,"ismount",return_value=True), \
+                patch.object(installer.socket,"socket") as sock:
+            with self.assertRaisesRegex(RuntimeError,"LAN IPv4"):
+                installer.require_on_printer("127.0.0.1")
+            sock.assert_not_called()
+            sock.return_value.__enter__.return_value.bind.side_effect=OSError("not local")
+            with self.assertRaisesRegex(RuntimeError,"must belong"):
+                installer.require_on_printer("192.0.2.1")
+
+    def test_on_printer_accepts_local_bind(self):
+        with patch.object(installer.sys,"platform","linux"), \
+                patch.object(installer.os,"geteuid",return_value=0,create=True), \
+                patch.object(installer.os.path,"ismount",return_value=True), \
+                patch.object(installer.socket,"socket") as sock:
+            installer.require_on_printer("192.0.2.1")
+        sock.return_value.__enter__.return_value.bind.assert_called_once_with(("192.0.2.1",0))
+
 class TransactionTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory()
