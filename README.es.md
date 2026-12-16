@@ -20,9 +20,63 @@ Extensión local de cámara y timelapses para **Creality SPARKX i7**, pensada pa
 
 - Una SPARKX i7 en tu red local con **acceso root por SSH autorizado**. Obtenelo por el procedimiento admitido por la impresora; el proyecto no desbloquea la impresora ni evita la autenticación.
 - Fluidd local (puerto 4408), Moonraker (7125), la página de cámara nativa (8000) y WebSocket de Creality (9999) funcionando. Comprobá la versión del firmware desde la impresora.
-- Python 3.8+ y cliente SSH en macOS/Linux. No hacen falta paquetes pip. Windows y otros modelos no fueron probados.
+- Python 3.8+ y cliente OpenSSH. No hacen falta paquetes pip. Para Windows 10/11, consultá los pasos de abajo; la instalación desde Windows en una impresora real todavía no fue verificada.
 - Dejá la impresora inactiva y no inicies una impresión durante la instalación o reversión. Conservá tu propia copia de la configuración. Las actualizaciones de firmware pueden modificar los archivos del sistema.
 - **No expongas esos puertos a Internet.** Las API locales existentes y las rutas de multimedia añadidas no tienen una autenticación nueva.
+
+## Windows 10/11 — instalación sin PuTTY
+
+No necesitás Git, WSL, PuTTY ni una terminal Linux. Usá una ventana normal de PowerShell en la computadora, no la consola de la impresora.
+
+1. Instalá [Python para Windows](https://www.python.org/downloads/windows/) (Python 3.12 es una buena opción para esta beta). Volvé a abrir PowerShell y comprobá:
+
+   ```powershell
+   python --version
+   ssh -V
+   ```
+
+   Si `python` no está disponible pero funciona `py`, usá `py -3` en lugar de `python` en los comandos siguientes.
+
+2. Si falta `ssh`, instalá **Cliente OpenSSH** desde Configuración de Windows → Características opcionales o ejecutá lo siguiente en PowerShell abierto **como administrador**:
+
+   ```powershell
+   Add-WindowsCapability -Online -Name OpenSSH.Client~~~~0.0.1.0
+   ```
+
+   Consultá la [guía de OpenSSH de Microsoft](https://learn.microsoft.com/es-es/windows-server/administration/openssh/openssh_install_firstuse). Solo hace falta el cliente, no el servidor SSH. Después volvé a una ventana normal de PowerShell.
+
+3. [Descargá el ZIP completo](https://github.com/PolakSS/striark-sparkx-i7-camera/archive/refs/heads/main.zip), extraelo con el Explorador y abrí la carpeta que contiene `install.py` y `src`. Hacé clic en la barra de direcciones del Explorador, escribí `powershell` y pulsá Enter.
+
+4. Buscá la IPv4 de la impresora en su configuración de red. En PowerShell, reemplazá la dirección de ejemplo y comprobá primero tu acceso SSH autorizado:
+
+   ```powershell
+   $PrinterIP = "192.168.1.100"
+   ssh "root@$PrinterIP"
+   ```
+
+   En la primera conexión, verificá la huella de la clave SSH con una fuente confiable antes de aceptarla. Si se solicita, ingresá la contraseña root autorizada de tu impresora (los caracteres no se muestran). Una vez conectado, escribí `exit` para volver a PowerShell. No omitas errores de huella o autenticación.
+
+5. Con la impresora inactiva, ejecutá la comprobación de solo lectura. Instalá únicamente si pasa la comprobación. Elegí `es`, `en`, `ru` o `auto`:
+
+   ```powershell
+   python install.py $PrinterIP --check
+   ```
+
+   ```powershell
+   python install.py $PrinterIP --lang es
+   ```
+
+   Guardá el Rollback ID que se muestra. Actualizá la pestaña Device de OrcaSlicer o Fluidd.
+
+6. Si hace falta, restaurá el estado anterior con la impresora inactiva. Reemplazá el ID por el valor exacto que mostró tu instalación:
+
+   ```powershell
+   python install.py $PrinterIP --rollback BACKUP_ID_FROM_INSTALLER
+   ```
+
+   Si abrís otra ventana de PowerShell, volvé a definir `$PrinterIP` y entrá en la carpeta extraída. Para actualizar desde ZIP, descargá y extraé la versión completa más reciente en otra carpeta.
+
+**Estado en Windows:** se utiliza el mismo instalador de Python y OpenSSH que en macOS/Linux. Las pruebas sin conexión para Windows están configuradas; queda pendiente probar la autenticación SSH, la instalación en una impresora real y el video integrado de Orca en Windows. La terminal gráfica de PuTTY no reemplaza el cliente SSH de línea de comandos que usa el instalador.
 
 ## Instalación o actualización
 

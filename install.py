@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""STRIARK Camera for SPARKX i7. Run on Mac/Linux using Python 3 and SSH."""
+"""STRIARK Camera for SPARKX i7. Run locally on macOS, Linux or Windows using Python 3 and OpenSSH."""
 import argparse
 import ipaddress
 from pathlib import Path

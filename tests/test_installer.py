@@ -46,7 +46,7 @@ NGINX_FIXTURE="""http {
 
 class StructuralTests(unittest.TestCase):
     def test_page_and_lang(self):
-        addon=(ROOT/"src"/"camera.html").read_text()
+        addon=(ROOT/"src"/"camera.html").read_text(encoding="utf-8")
         html=installer.build_page(VENDOR_FIXTURE,addon)
         self.assertIn('<video id="remoteVideos" autoplay muted playsinline>',html)
         self.assertIn('el.play().catch(function() {});',html)
@@ -59,7 +59,7 @@ class StructuralTests(unittest.TestCase):
         if shutil.which("node"):
             with tempfile.TemporaryDirectory() as tmp:
                 for i,js in enumerate(re.findall(r"<script>(.*?)</script>",html,re.S)):
-                    f=Path(tmp)/(str(i)+".js"); f.write_text(js)
+                    f=Path(tmp)/(str(i)+".js"); f.write_text(js,encoding="utf-8")
                     subprocess.run(["node","--check",str(f)],check=True)
     def test_reject_unrecognized_page(self):
         with self.assertRaises(RuntimeError):
@@ -88,6 +88,36 @@ class StructuralTests(unittest.TestCase):
         with patch.object(remote,"api",return_value={"webcams":[{"name":"another camera","source":"database"}]}):
             self.assertIsNone(remote.read_camera())
 
+class LocalCliTests(unittest.TestCase):
+    def test_preflight_sends_utf8_python_over_ssh(self):
+        argv=["install.py","192.0.2.1","--check","--lang","ru"]
+        with patch.object(installer.sys,"argv",argv), \
+                patch.object(installer.OPENER,"open") as opener, \
+                patch.object(installer.subprocess,"run") as run:
+            opener.return_value.__enter__.return_value.read.return_value=VENDOR_FIXTURE.encode("utf-8")
+            installer.main()
+        args,kwargs=run.call_args
+        self.assertEqual(args[0],["ssh","-T","root@192.0.2.1","python3","-"])
+        self.assertTrue(kwargs["check"])
+        self.assertIsInstance(kwargs["input"],bytes)
+        script=kwargs["input"].decode("utf-8")
+        self.assertIn("CHECK = True",script)
+        self.assertIn("UI_LANG = 'ru'",script)
+        self.assertIn("HOST = '192.0.2.1'",script)
+        compile(script,"remote_payload.py","exec")
+
+    def test_rollback_needs_no_camera_http_fetch(self):
+        argv=["install.py","192.0.2.1","--rollback","synthetic-id"]
+        with patch.object(installer.sys,"argv",argv), \
+                patch.object(installer.OPENER,"open") as opener, \
+                patch.object(installer.subprocess,"run") as run:
+            installer.main()
+        opener.assert_not_called()
+        args,kwargs=run.call_args
+        self.assertEqual(args[0],["ssh","-T","root@192.0.2.1","python3","-"])
+        self.assertIn("ROLLBACK = 'synthetic-id'",kwargs["input"].decode("utf-8"))
+        self.assertIn("HTML = None",kwargs["input"].decode("utf-8"))
+
 class TransactionTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory()
@@ -95,8 +125,8 @@ class TransactionTests(unittest.TestCase):
         root=Path(self.tmp.name)
         self.backups=root/"backups"
         self.paths={n:root/n for n in ("nginx.conf","webcam.py","striark-camera.html")}
-        self.paths["nginx.conf"].write_text(NGINX_FIXTURE)
-        self.paths["webcam.py"].write_text(WEBCAM_FIXTURE)
+        self.paths["nginx.conf"].write_bytes(NGINX_FIXTURE.encode("utf-8"))
+        self.paths["webcam.py"].write_bytes(WEBCAM_FIXTURE.encode("utf-8"))
         self.current_camera=None
         self.before={n:p.read_bytes() if p.exists() else None for n,p in self.paths.items()}
         self.after=dict(self.before)

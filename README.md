@@ -20,9 +20,63 @@ A local camera and time-lapse extension for **Creality SPARKX i7**, designed for
 
 - SPARKX i7 on your local network, with working **root SSH access that you are authorized to use**. Obtain access using the printer's supported procedure; this project does not unlock or bypass authentication.
 - Working local Fluidd on port 4408 and Moonraker on 7125. The existing native camera page on 8000 and Creality control WebSocket on 9999 must work. Verify the firmware version from the printer.
-- Python 3.8+ and an SSH client on macOS/Linux. No pip packages are needed. Windows and other models are not tested.
+- Python 3.8+ and an OpenSSH client. No pip packages are needed. For Windows 10/11, see the steps below; installation from Windows to real hardware is not yet verified.
 - Keep the printer idle and do not start a print while installing or rolling back. Retain your own configuration backup. Firmware files can change after an update.
 - Do **not** expose these ports to the Internet. The printer's existing local APIs and added media URLs are not protected by new authentication.
+
+## Windows 10/11 — setup without PuTTY
+
+You don't need Git, WSL, PuTTY or a Linux terminal. Use a normal PowerShell window on your PC, not a shell on the printer.
+
+1. Install [Python for Windows](https://www.python.org/downloads/windows/) (Python 3.12 is a good choice for this beta). Reopen PowerShell and check:
+
+   ```powershell
+   python --version
+   ssh -V
+   ```
+
+   If `python` is unavailable but `py` works, use `py -3` instead of `python` in the remaining commands.
+
+2. If `ssh` is missing, install **OpenSSH Client** in Windows Settings → Optional features, or run the following in a PowerShell window opened **as Administrator**:
+
+   ```powershell
+   Add-WindowsCapability -Online -Name OpenSSH.Client~~~~0.0.1.0
+   ```
+
+   See [Microsoft's OpenSSH instructions](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse). Only the client is needed, not the SSH server. Afterwards return to a normal PowerShell window.
+
+3. [Download the complete ZIP](https://github.com/PolakSS/striark-sparkx-i7-camera/archive/refs/heads/main.zip), extract it with Explorer, then open the extracted folder containing `install.py` and `src`. Click Explorer's address bar, type `powershell` and press Enter.
+
+4. Get the printer's IPv4 address from its network settings. In PowerShell, replace the example address and first check your authorized SSH access:
+
+   ```powershell
+   $PrinterIP = "192.168.1.100"
+   ssh "root@$PrinterIP"
+   ```
+
+   On the first connection, verify the SSH host fingerprint using a trusted source before accepting it. Enter the printer's own authorized root password if requested (typing is not displayed). If connected, type `exit` to return to PowerShell. Do not bypass fingerprint or authentication errors.
+
+5. With the printer idle, run the read-only check. Only if it passes, install. Choose `en`, `ru`, `es` or `auto`:
+
+   ```powershell
+   python install.py $PrinterIP --check
+   ```
+
+   ```powershell
+   python install.py $PrinterIP --lang en
+   ```
+
+   Save the printed rollback ID. Refresh the Device tab in OrcaSlicer or Fluidd.
+
+6. If needed, restore the previous state while the printer is idle. Substitute the exact ID from your own installation:
+
+   ```powershell
+   python install.py $PrinterIP --rollback BACKUP_ID_FROM_INSTALLER
+   ```
+
+   After opening a new PowerShell window, set `$PrinterIP` again and return to the extracted folder. To update from a ZIP, download and extract the latest complete repository into a new folder.
+
+**Windows status:** the installer uses the same Python and OpenSSH workflow as macOS/Linux. Windows offline tests are configured; SSH authentication, the real printer installation and Orca's embedded video on Windows still need a hardware test. PuTTY's graphical terminal cannot replace the command-line SSH program used by the installer.
 
 ## Install or update
 

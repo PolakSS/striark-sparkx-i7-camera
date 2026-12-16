@@ -11,6 +11,7 @@
 | v1.2.0-beta.1 rollback on the same printer | Passed: backup and rollback completed, without restarting Moonraker or reloading nginx. |
 | v1.2.0-beta.1 full localized UI verification on hardware | Pending. |
 | v1.2.0-beta.1 first installation on clean hardware | Not yet tested. |
+| Windows 10/11 PowerShell and native OpenSSH client | Setup instructions added; Windows CI configured. Real printer SSH, installation and embedded Orca video not yet tested from Windows. |
 | Other firmware versions, printers and client OS versions | Not tested. |
 
 EN: Publish real screenshots only after checking that no private settings, network details, identifying account names or serial numbers are visible. Label the software version and hardware actually used.
