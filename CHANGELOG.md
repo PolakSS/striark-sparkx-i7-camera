@@ -1,0 +1,17 @@
+# Changelog / История изменений / Cambios
+
+## 1.2.0-beta.1 — First public preview / Первая публичная бета / Primera beta pública
+
+**EN:** Standalone installer for known legacy webcam and nginx signatures; upgrade path for v1.0/v1.1.x; explicit IP; English, Russian and Spanish interface and guides; private transaction backups and guarded rollback; synthetic offline tests. Fresh hardware installation of this version is not yet validated.
+
+**RU:** Самостоятельный установщик для известных сигнатур старого Moonraker и nginx; обновление v1.0/v1.1.x; явный IP; интерфейс и руководства на трёх языках; приватные копии транзакций и защищённый откат; синтетические офлайн-тесты. Чистая установка этой версии на реальном принтере ещё не проверена.
+
+**ES:** Instalador independiente para firmas conocidas de Moonraker antiguo y nginx; actualización desde v1.0/v1.1.x; IP explícita; interfaz y guías en tres idiomas; copias privadas y reversión protegida; pruebas sintéticas sin conexión. La instalación limpia de esta versión aún no fue validada en hardware.
+
+## 1.1.1 — Prior private hardware-tested UI / Прежняя проверенная версия интерфейса / Interfaz privada anterior probada en hardware
+
+Reserved space for Fluidd's camera label and fullscreen control. Native time-lapse playback, covers, gallery, LED and capture counter implemented in v1.1.x. Tested on an i7 running 1.1.5.10. These builds are not distributed separately because they were tailored to one local setup. The public beta derives from this work.
+
+Оставлено место для подписи камеры и полноэкранной кнопки Fluidd. В v1.1.x реализованы галерея, просмотр таймлапсов, подсветка и счётчик захватов. Проверено на i7 с 1.1.5.10. Частные сборки не распространяются отдельно.
+
+Se reservó espacio para la etiqueta de cámara y el botón de pantalla completa de Fluidd. En v1.1.x se incorporaron galería, reproducción, luz y contador de capturas. Probado en un i7 con 1.1.5.10. Las compilaciones privadas no se distribuyen por separado.

@@ -1,0 +1,359 @@
+
+<style>
+html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#111; color:#e9e9e9; font:13px/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif; }
+#remoteVideos { width:100%; height:100%; object-fit:contain; }
+#striarkControls { position:fixed; z-index:20; top:7px; left:7px; right:40px; display:flex; align-items:center; gap:5px; pointer-events:none; }
+#striarkControls>* { pointer-events:auto; }
+.sb { height:32px; min-width:32px; border:1px solid #ffffff1a; border-radius:6px; background:#181818dd; color:#eee; padding:0 8px; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; font:inherit; }
+.sb:hover:not(:disabled) { background:#373737; }
+.sb:disabled { opacity:.45; cursor:default; }
+.sb[aria-pressed=true] { color:#171717; background:#e8bb42; border-color:#e8bb42; }
+#recordButton[aria-pressed=true] { color:#f6e4df; background:#9f362d; border-color:#d65c4f; }
+#captureCount { border-radius:5px; padding:6px 8px; background:#181818d9; white-space:nowrap; }
+#videoNotice { position:fixed; z-index:15; top:50%; left:50%; transform:translate(-50%,-50%); background:#181818eb; border:1px solid #555; border-radius:9px; text-align:center; padding:12px; width:min(80%,310px); }
+#videoNotice p { margin:0 0 8px; }
+#videoNotice .sb { margin:3px; }
+/* Fluidd's native fullscreen button and camera-name label are drawn outside this iframe.
+   Keep a clearance at the top right and bottom even if the camera is fullscreen. */
+#gallery { position:fixed; z-index:50; inset:0; box-sizing:border-box; display:flex; flex-direction:column; padding-bottom:36px; background:#191919f7; }
+#gallery[hidden], #videoNotice[hidden], #captureCount[hidden], #movieView[hidden], #galleryList[hidden] { display:none!important; }
+#galleryHeader { flex:0 0 auto; padding:8px 54px 8px 10px; display:flex; gap:7px; align-items:center; border-bottom:1px solid #ffffff20; }
+#galleryTitle { flex:1; min-width:0; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#galleryList { flex:1; min-height:0; overflow:auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(138px,100%),1fr)); gap:10px; padding:10px; align-content:start; }
+#galleryMessage { grid-column:1/-1; color:#bbb; }
+.movieCard { min-width:0; border:1px solid #ffffff18; border-radius:7px; background:#252525; overflow:hidden; }
+.moviePreview { display:block; width:100%; border:0; background:#101010; padding:0; cursor:pointer; position:relative; aspect-ratio:16/9; overflow:hidden; color:white; }
+.moviePreview img { width:100%; height:100%; object-fit:cover; }
+.moviePlay { position:absolute; inset:0; display:grid; place-items:center; font-size:22px; text-shadow:0 1px 5px #000; }
+.movieDuration { position:absolute; right:4px; bottom:4px; font-size:11px; padding:2px 5px; border-radius:3px; background:#000c; }
+.movieName { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; margin:6px 7px 1px; }
+.movieMeta { color:#aaa; font-size:11px; margin:0 7px 6px; display:flex; flex-wrap:wrap; gap:2px 6px; }
+.movieMeta span { white-space:nowrap; }
+.movieDownload { display:block; margin:5px 7px 7px; color:#e8bb42; text-decoration:none; font-size:12px; }
+#movieView { flex:1; min-height:0; display:flex; flex-direction:column; padding:8px; gap:6px; }
+#moviePlayer { flex:1; min-height:0; width:100%; background:#000; object-fit:contain; }
+#movieActions { display:flex; gap:7px; align-items:center; }
+#movieName { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#movieDownload { color:#e8bb42; text-decoration:none; }
+</style>
+<div id="striarkControls">
+<button class="sb" type="button" id="lightButton" disabled aria-label="Light" title="Light" aria-pressed="mixed">☀</button>
+<button class="sb" type="button" id="recordButton" disabled aria-label="Time-lapse" title="Time-lapse" aria-pressed="mixed">●</button>
+<button class="sb" type="button" id="galleryButton" aria-label="Time-lapse gallery" title="Time-lapse gallery">▣</button>
+<span id="captureCount" hidden></span>
+</div>
+<div id="videoNotice" hidden><p id="videoStatus"></p><button class="sb" id="playLive" type="button">▶ Play</button><button class="sb" id="retryLive" type="button">↻</button><a class="sb" id="externalLive" href="#" target="_blank" rel="noopener" aria-label="Open separately">↗</a></div>
+<section id="gallery" hidden aria-label="Time-lapses">
+    <div id="galleryHeader"><span id="galleryTitle">Time-lapses</span><button class="sb" id="refreshGallery" type="button" title="Refresh">↻</button><button class="sb" id="closeGallery" type="button" title="Close">✕</button></div>
+    <div id="galleryList"><div id="galleryMessage">Loading…</div></div>
+    <div id="movieView" hidden>
+        <video id="moviePlayer" controls playsinline preload="metadata"></video>
+        <div id="movieActions"><button class="sb" id="backMovie" type="button">←</button><span id="movieName"></span><a class="sb" id="movieDownload" download>Download</a></div>
+    </div>
+</section>
+<script>
+(() => {
+"use strict";
+
+const LANGUAGES = {
+  "en": {
+    "light": "Light",
+    "record": "Time-lapse",
+    "gallery": "Time-lapses",
+    "galleryButton": "Time-lapse gallery",
+    "lightUnknown": "Light: unavailable",
+    "lightOff": "Turn light off",
+    "lightOn": "Turn light on",
+    "recordUnknown": "Time-lapse: unavailable",
+    "recordOn": "Time-lapse enabled",
+    "recordOff": "Time-lapse disabled",
+    "toggle": " — toggle",
+    "idleOnly": " — change between prints",
+    "frames": " frames",
+    "loading": "Loading…",
+    "disconnected": "No connection to Creality",
+    "noReply": "No response. Select ↻",
+    "empty": "No saved videos",
+    "seconds": " s",
+    "size": " MiB",
+    "download": "Download",
+    "play": "▶ Play",
+    "refresh": "Refresh",
+    "close": "Close",
+    "back": "Back to gallery",
+    "retry": "Reload video",
+    "separate": "Open in a separate window",
+    "videoError": "WebRTC playback error",
+    "paused": "Video paused",
+    "playFailed": "Embedded browser did not start playback",
+    "notStarted": "Video did not start. Try Play or open separately."
+  },
+  "ru": {
+    "light": "Подсветка",
+    "record": "Таймлапс",
+    "gallery": "Таймлапсы",
+    "galleryButton": "Галерея таймлапсов",
+    "lightUnknown": "Подсветка: нет данных",
+    "lightOff": "Выключить подсветку",
+    "lightOn": "Включить подсветку",
+    "recordUnknown": "Таймлапс: нет данных",
+    "recordOn": "Таймлапс включён",
+    "recordOff": "Таймлапс выключен",
+    "toggle": " — переключить",
+    "idleOnly": " — менять между печатями",
+    "frames": " кадр.",
+    "loading": "Загрузка…",
+    "disconnected": "Нет соединения с Creality",
+    "noReply": "Нет ответа. Нажмите ↻",
+    "empty": "Нет сохранённых видео",
+    "seconds": " с",
+    "size": " МиБ",
+    "download": "Скачать",
+    "play": "▶ Воспроизвести",
+    "refresh": "Обновить",
+    "close": "Закрыть",
+    "back": "Назад в галерею",
+    "retry": "Перезагрузить видео",
+    "separate": "Открыть в отдельном окне",
+    "videoError": "Ошибка воспроизведения WebRTC",
+    "paused": "Видео на паузе",
+    "playFailed": "Встроенный браузер не запустил видео",
+    "notStarted": "Видео не запущено. Попробуйте воспроизвести или открыть отдельно."
+  },
+  "es": {
+    "light": "Luz",
+    "record": "Timelapse",
+    "gallery": "Timelapses",
+    "galleryButton": "Galería de timelapses",
+    "lightUnknown": "Luz: sin datos",
+    "lightOff": "Apagar luz",
+    "lightOn": "Encender luz",
+    "recordUnknown": "Timelapse: sin datos",
+    "recordOn": "Timelapse activado",
+    "recordOff": "Timelapse desactivado",
+    "toggle": " — cambiar",
+    "idleOnly": " — cambiar entre impresiones",
+    "frames": " fotogramas",
+    "loading": "Cargando…",
+    "disconnected": "Sin conexión con Creality",
+    "noReply": "Sin respuesta. Pulsá ↻",
+    "empty": "No hay videos guardados",
+    "seconds": " s",
+    "size": " MiB",
+    "download": "Descargar",
+    "play": "▶ Reproducir",
+    "refresh": "Actualizar",
+    "close": "Cerrar",
+    "back": "Volver a la galería",
+    "retry": "Recargar video",
+    "separate": "Abrir en otra ventana",
+    "videoError": "Error de reproducción WebRTC",
+    "paused": "Video en pausa",
+    "playFailed": "El navegador integrado no inició el video",
+    "notStarted": "El video no se inició. Probá Reproducir o abrirlo aparte."
+  }
+};
+const requestedLang = new URLSearchParams(location.search).get("lang") || navigator.language || "en";
+const lang = requestedLang.toLowerCase().split("-")[0];
+const t = LANGUAGES[lang] || LANGUAGES.en;
+document.documentElement.lang = LANGUAGES[lang] ? lang : "en";
+
+const byId = id => document.getElementById(id);
+const live = byId("remoteVideos"), lightButton = byId("lightButton"), recordButton = byId("recordButton"), captureCount = byId("captureCount");
+const gallery = byId("gallery"), galleryList = byId("galleryList"), movieView = byId("movieView"), player = byId("moviePlayer");
+
+function label(id, text) {
+    const element = byId(id); element.title = text; element.setAttribute("aria-label", text);
+}
+label("lightButton", t.light); label("recordButton", t.record);
+label("galleryButton", t.galleryButton); label("refreshGallery", t.refresh);
+label("closeGallery", t.close); label("backMovie", t.back);
+label("retryLive", t.retry); label("externalLive", t.separate);
+gallery.setAttribute("aria-label", t.gallery);
+byId("galleryTitle").textContent=t.gallery;
+byId("galleryMessage").textContent=t.loading;
+byId("playLive").textContent=t.play;
+byId("movieDownload").textContent=t.download;
+let ws = null, connected = false, stopped = false, retryTimer = null, pollTimer = null;
+let light = null, recording = null, liveState = null, statusAt = 0;
+let pendingLight = null, pendingRecord = null, galleryTimer = null;
+let galleryReceived = false;
+const safeIdle = () => liveState && Date.now()-statusAt < 12000 && ["standby","complete","cancelled"].includes(liveState.state) && !liveState.active && liveState.idle !== "Printing" && liveState.idle !== "printing";
+function refreshButtons() {
+    lightButton.disabled = !connected || light === null || pendingLight !== null;
+    recordButton.disabled = !connected || recording === null || pendingRecord !== null || !safeIdle();
+    lightButton.setAttribute("aria-pressed", light === null ? "mixed" : String(light === 1));
+    recordButton.setAttribute("aria-pressed", recording === null ? "mixed" : String(recording === 1));
+    lightButton.title = light === null ? t.lightUnknown : (light ? t.lightOff : t.lightOn);
+    recordButton.title = recording === null ? t.recordUnknown :
+        ((recording ? t.recordOn : t.recordOff) + (safeIdle() ? t.toggle : t.idleOnly));
+    const showCount = liveState && liveState.active && recording === 1 && Number.isFinite(liveState.count);
+    captureCount.hidden = !showCount;
+    if (showCount) captureCount.textContent = "● " + liveState.count + t.frames;
+}
+function send(method, params) {
+    if (!connected || !ws || ws.readyState !== WebSocket.OPEN) return false;
+    try { ws.send(JSON.stringify({method, params})); return true; } catch (_) { return false; }
+}
+function getList() {
+    clearTimeout(galleryTimer);
+    galleryReceived = false;
+    galleryList.replaceChildren();
+    const msg = document.createElement("div");
+    msg.id = "galleryMessage"; msg.textContent = connected ? t.loading : t.disconnected;
+    galleryList.append(msg);
+    if (!connected) return;
+    // The same read-only request sequence verified on the user's i7.
+    send("get", {delayImagePre:1});
+    send("get", {elapseVideoList:1});
+    send("get", {reqElapseVideoList:1});
+    galleryTimer = setTimeout(() => { if (!galleryReceived) msg.textContent = t.noReply; }, 6000);
+}
+function onPayload(data) {
+    if (!data || typeof data !== "object") return;
+    if (data.lightSw !== undefined && [0,1].includes(Number(data.lightSw))) {
+        light = Number(data.lightSw);
+        if (pendingLight !== null) { clearTimeout(pendingLight); pendingLight = null; }
+    }
+    if (data.videoElapse !== undefined && [0,1].includes(Number(data.videoElapse))) {
+        recording = Number(data.videoElapse);
+        if (pendingRecord !== null) { clearTimeout(pendingRecord); pendingRecord = null; }
+    }
+    if (!gallery.hidden && Array.isArray(data.elapseVideoList)) {
+        clearTimeout(galleryTimer);
+        galleryReceived = true;
+        renderList(data.elapseVideoList);
+    }
+    refreshButtons();
+}
+function connect() {
+    if (stopped) return;
+    connected = false; light = recording = null; refreshButtons();
+    ws = new WebSocket("ws://" + location.hostname + ":9999/");
+    ws.onopen = () => {
+        connected = true;
+        send("get", {lightSw:1});
+        send("get", {videoElapse:1});
+        if (!gallery.hidden) getList();
+        refreshButtons();
+    };
+    ws.onmessage = evt => {
+        try {
+            const data = JSON.parse(evt.data);
+            if (data.ModeCode === "heart_beat") ws.send("ok");
+            onPayload(data); onPayload(data.params);
+        } catch (_) {}
+    };
+    ws.onclose = () => {
+        connected = false;
+        clearTimeout(pendingLight); clearTimeout(pendingRecord);
+        pendingLight = pendingRecord = null;
+        light = recording = null; refreshButtons();
+        if (!stopped) retryTimer = setTimeout(connect, 3000);
+    };
+}
+lightButton.onclick = () => {
+    if (lightButton.disabled) return;
+    if (send("set",{lightSw:1-light})) {
+        pendingLight = setTimeout(() => { pendingLight=null; light=null; send("get",{lightSw:1}); refreshButtons(); }, 4000);
+        refreshButtons();
+    }
+};
+async function poll() {
+    try {
+        const res = await fetch("/printer/objects/query?print_stats&virtual_sdcard&idle_timeout",{cache:"no-store",signal: typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(3500) : undefined});
+        if (!res.ok) throw Error("HTTP " + res.status);
+        const st = (await res.json()).result.status;
+        liveState = {state:st.print_stats.state, active:st.virtual_sdcard.is_active,
+                     idle:st.idle_timeout.state, count:Number(st.virtual_sdcard.klipper_capture_cnt)};
+        statusAt = Date.now();
+    } catch (_) { liveState=null; }
+    refreshButtons();
+}
+recordButton.onclick = async () => {
+    if (recordButton.disabled) return;
+    recordButton.disabled = true;
+    await poll();
+    if (!connected || recording === null || pendingRecord !== null || !safeIdle()) return;
+    if (send("set",{videoElapse:1-recording})) {
+        pendingRecord = setTimeout(() => { pendingRecord=null; recording=null; send("get",{videoElapse:1}); refreshButtons(); }, 4000);
+        refreshButtons();
+    }
+};
+function media(item, kind) {
+    const fallback = String(item.id || "");
+    const src = kind === "video" ? (item.videoname || item.video || fallback+".mp4") : (item.cover || fallback+".png");
+    const leaf = String(src).split("/").pop();
+    const pattern = kind === "video" ? /^\d+\.mp4$/ : /^\d+\.png$/;
+    return pattern.test(leaf) ? "/striark-media/"+kind+"/"+leaf : null;
+}
+function caption(item) {
+    return String(item.gcodename || item.name || item.videoname || t.record).split("/").pop().replace(/\.gcode$/i,"");
+}
+function downloadName(item) { return (caption(item).replace(/[<>:"/\\|?*\x00-\x1f]/g,"_").slice(0,120) || "timelapse")+".mp4"; }
+function stopMovie() {
+    player.pause(); player.removeAttribute("src"); player.load();
+    movieView.hidden=true; galleryList.hidden=false;
+}
+function showMovie(item) {
+    const url = media(item,"video");
+    if (!url) return;
+    player.src = url; byId("movieName").textContent = caption(item);
+    byId("movieDownload").href=url; byId("movieDownload").download=downloadName(item);
+    galleryList.hidden=true; movieView.hidden=false;
+    player.play().catch(() => {});
+}
+function renderList(list) {
+    galleryList.replaceChildren();
+    const rows = list.filter(x=>x && media(x,"video")).sort((a,b)=>Number(b.starttime||b.id)-Number(a.starttime||a.id));
+    byId("galleryTitle").textContent = t.gallery+" · " + rows.length;
+    if (!rows.length) {
+        const msg = document.createElement("div"); msg.id="galleryMessage"; msg.textContent=t.empty; galleryList.append(msg); return;
+    }
+    for (const item of rows) {
+        const card = document.createElement("article"); card.className="movieCard";
+        const preview = document.createElement("button"); preview.className="moviePreview"; preview.type="button"; preview.title=caption(item); preview.onclick=()=>showMovie(item);
+        const cover=media(item,"cover");
+        if (cover) { const img=document.createElement("img"); img.src=cover; img.loading="lazy"; img.alt=""; img.onerror=()=>img.remove(); preview.append(img); }
+        const play=document.createElement("span"); play.className="moviePlay"; play.textContent="▶"; preview.append(play);
+        const duration=document.createElement("span"); duration.className="movieDuration"; duration.textContent=(Number(item.duration)||0)+t.seconds; preview.append(duration);
+        const name=document.createElement("div"); name.className="movieName"; name.textContent=caption(item); name.title=caption(item);
+        const meta=document.createElement("div"); meta.className="movieMeta";
+        const date=document.createElement("span"); date.textContent=String(item.dateTime||"").slice(0,16);
+        const size=document.createElement("span"); size.textContent=((Number(item.size)||0)/1048576).toFixed(1)+t.size;
+        meta.append(date,size);
+        const download=document.createElement("a"); download.className="movieDownload"; download.href=media(item,"video"); download.download=downloadName(item); download.textContent="↓ "+t.download;
+        card.append(preview,name,meta,download); galleryList.append(card);
+    }
+}
+byId("galleryButton").onclick=()=>{ gallery.hidden=false; stopMovie(); getList(); };
+byId("closeGallery").onclick=()=>{ stopMovie(); gallery.hidden=true; clearTimeout(galleryTimer); };
+byId("refreshGallery").onclick=()=>{ stopMovie(); getList(); };
+byId("backMovie").onclick=stopMovie;
+addEventListener("keydown", e=>{ if(e.key==="Escape"&&!gallery.hidden) byId("closeGallery").click(); });
+// Reuse vendor negotiation, but allow a user gesture and make stuck video visible.
+live.muted=true; live.autoplay=true; live.playsInline=true;
+const notice = byId("videoNotice");
+const status = byId("videoStatus");
+function noticeLive(message) { status.textContent=message; notice.hidden=false; }
+function alive() { return live.readyState>=2 && live.videoWidth>0 && !live.paused; }
+live.addEventListener("playing",()=>notice.hidden=true);
+live.addEventListener("loadeddata",()=>{if(alive()) notice.hidden=true;});
+live.addEventListener("error",()=>noticeLive(t.videoError));
+live.addEventListener("pause",()=>noticeLive(t.paused));
+byId("playLive").onclick=()=>live.play().then(()=>{if(alive())notice.hidden=true;}).catch(()=>noticeLive(t.playFailed));
+byId("retryLive").onclick=()=>location.reload();
+byId("externalLive").href=location.href;
+byId("externalLive").title=t.separate;
+try {
+    if (typeof pc !== "undefined") pc.addEventListener("iceconnectionstatechange",()=>{
+        if (["failed","disconnected"].includes(pc.iceConnectionState)) noticeLive("WebRTC: "+pc.iceConnectionState);
+    });
+} catch (_) {}
+setTimeout(()=>{if(!alive())noticeLive(t.notStarted);},8000);
+let polling=false;
+async function tick(){if(polling)return; polling=true; try{await poll();}finally{polling=false;}}
+addEventListener("pagehide",()=>{stopped=true; clearTimeout(retryTimer); clearInterval(pollTimer); clearTimeout(galleryTimer); if(ws)ws.close(); player.pause(); });
+connect(); tick(); pollTimer=setInterval(tick,4000);
+})();
+</script>
