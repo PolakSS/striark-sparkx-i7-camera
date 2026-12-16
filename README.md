@@ -4,6 +4,10 @@
 
 A local camera and time-lapse extension for **Creality SPARKX i7**, designed for the Fluidd interface embedded in OrcaSlicer. It uses the printer's existing WebRTC camera, lighting controls, native recording and MP4 files.
 
+![STRIARK Camera live view in OrcaSlicer](docs/screenshots/live-camera.webp)
+
+*Live camera on a real SPARKX i7: STRIARK Camera v1.2.0-beta.1, firmware 1.1.5.10, Russian UI.*
+
 **Status: v1.2.0-beta.1 — first public preview.** The earlier v1.1.1 interface, native time-lapse APIs and media routes were tested on a real SPARKX i7 running firmware **1.1.5.10**, including an OrcaSlicer 2.5.4 print that produced an MP4. The public beta successfully upgraded v1.1.1 and rolled back to the previous version on that physical printer; both operations completed without restarting Moonraker or reloading nginx. The recommended SSH-only ZIP workflow was also tested on the same printer with its built-in Python 3.9.12, without Git or unzip: download, extraction, preflight, a camera-language registration change to Spanish, media verification and rollback all succeeded. No services were restarted. A fresh installation on a printer with the original firmware configuration has not yet been tested. Other firmware, platforms and printers are unverified. Back up and use the preflight first.
 
 ## Features
@@ -190,7 +194,7 @@ This restores the state immediately before that transaction, including removal o
 
 ## Troubleshooting
 
-- **Black video in Orca:** try the Play, retry or open-separately buttons. Also test the same page in a normal browser. An embedded WebView may reject WebRTC or autoplay. This is not a guarantee of compatibility and the controls may work even if live video does not. Downloaded MP4 files remain separate from live video.
+- **Black video in Orca:** try the Play, retry or open-separately buttons. Also test the same page in a normal browser. An embedded WebView may reject WebRTC or autoplay. This is not a guarantee of compatibility and the controls may work even if live video does not. Downloaded MP4 files remain separate from live video. [Example: manual Play button](docs/screenshots/manual-play.webp).
 - **Time-lapse toggle disabled:** change recording only between prints; the panel checks the current Moonraker state.
 - **Missing recordings:** check the printer's native time-lapse setting and printer-specific slicer profile. In the tested firmware, `M5001 P15` requests frame capture when enabled; related `M5001` lines may contain motion commands. **Do not add, remove or execute those commands blindly.** A finished capture is converted to MP4 by the printer. Not all past jobs necessarily have a saved video.
 - **No gallery items after a fresh install:** print a small test with a supported profile and native recording enabled. Wait for the print and native MP4 conversion to finish.

@@ -4,6 +4,10 @@
 
 Extensión local de cámara y timelapses para **Creality SPARKX i7**, pensada para Fluidd, incluso en la pestaña Device de OrcaSlicer. Usa la cámara WebRTC, los controles de luz, la grabación y los archivos MP4 nativos de la impresora.
 
+![Cámara en vivo de STRIARK en OrcaSlicer](docs/screenshots/live-camera.webp)
+
+*Vista en vivo en una SPARKX i7 real: STRIARK Camera v1.2.0-beta.1, firmware 1.1.5.10, interfaz en ruso.*
+
 **Estado: v1.2.0-beta.1 — primera versión preliminar pública.** La interfaz anterior v1.1.1, los controles nativos de timelapse y las rutas de video fueron probados en una SPARKX i7 real con firmware **1.1.5.10**, incluida una impresión desde OrcaSlicer 2.5.4 que produjo un MP4. La actualización desde v1.1.1 a esta beta pública y la reversión a la versión anterior se probaron correctamente en esa impresora física, sin reiniciar Moonraker ni recargar nginx. En esa misma impresora también se probó el método recomendado por SSH y ZIP con Python 3.9.12 incorporado, sin Git ni unzip: descarga, extracción, comprobación previa, cambio del registro de la cámara al español, verificación de multimedia y reversión correctos. No se reiniciaron servicios. Todavía no se probó una instalación limpia con la configuración original del firmware. No se probaron otros firmwares, plataformas ni modelos. Hacé una copia de seguridad y ejecutá primero la comprobación.
 
 ## Funciones
@@ -190,7 +194,7 @@ Restaura el estado justo antes de la transacción, incluida la eliminación de l
 
 ## Solución de problemas
 
-- **Pantalla negra en Orca:** probá los botones Reproducir, recargar o abrir aparte. Verificá la misma página en un navegador normal. El WebView integrado puede impedir WebRTC o el inicio automático; la compatibilidad no está garantizada. Los MP4 son independientes del video en vivo.
+- **Pantalla negra en Orca:** probá los botones Reproducir, recargar o abrir aparte. Verificá la misma página en un navegador normal. El WebView integrado puede impedir WebRTC o el inicio automático; la compatibilidad no está garantizada. Los MP4 son independientes del video en vivo. [Ejemplo: botón de reproducción manual](docs/screenshots/manual-play.webp).
 - **Botón de timelapse desactivado:** cambiá la preferencia entre impresiones; el panel comprueba el estado de Moonraker.
 - **Faltan grabaciones:** comprobá la opción nativa de timelapse y el perfil específico de la impresora. En el firmware estudiado, `M5001 P15` solicita una captura cuando está habilitada la grabación; otras líneas `M5001` pueden incluir movimientos. **No agregues, elimines ni ejecutes esos comandos a ciegas.** La impresora convierte la grabación a MP4 al terminar; no todos los trabajos pasados tienen necesariamente video.
 - **Galería vacía al instalar:** terminá una impresión de prueba pequeña con un perfil admitido y timelapse activado. Esperá la conversión nativa del MP4.
