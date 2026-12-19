@@ -56,6 +56,19 @@ html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#111;
 #movieActions { display:flex; gap:7px; align-items:center; }
 #movieName { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #movieDownload { color:#e8bb42; text-decoration:none; }
+.movieDelete { color:#f18c86; min-width:28px; padding:0 5px; min-height:27px; height:auto; }
+.movieDelete { font-size:16px; }
+#deleteStatus { flex:none; padding:5px 10px; color:#ddd; background:#272727; border-bottom:1px solid #ffffff20; }
+#deleteStatus[hidden], #deleteConfirm[hidden] { display:none!important; }
+#deleteConfirm { position:absolute; inset:0; z-index:5; display:grid; place-items:center; background:#000b; padding:12px 16px 36px; }
+#deleteConfirmPanel { box-sizing:border-box; width:min(100%,340px); background:#252525; border:1px solid #666; border-radius:8px; padding:12px; }
+#deleteConfirmTitle { font-weight:650; margin:0 0 8px; }
+#deleteConfirmName { margin:0 0 8px; overflow-wrap:anywhere; }
+#deleteConfirmBody { font-size:12px; color:#ccc; margin:0 0 10px; }
+#deleteConfirmActions { display:flex; justify-content:flex-end; gap:6px; }
+#deleteAccept { background:#a2332b; border-color:#d35d53; color:#fff; }
+#deleteAccept:hover:not(:disabled) { background:#bf4136; }
+@media (max-width:340px) { .movieActions { gap:3px; } .movieDelete { min-width:24px; padding:0 3px; } }
 </style>
 <div id="striarkControls">
 <button class="sb" type="button" id="lightButton" disabled aria-label="Light" title="Light" aria-pressed="mixed">☀</button>
@@ -66,21 +79,40 @@ html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#111;
 <div id="videoNotice" hidden><p id="videoStatus"></p><button class="sb" id="playLive" type="button">▶ Play</button><button class="sb" id="retryLive" type="button">↻</button><a class="sb" id="externalLive" href="#" target="_blank" rel="noopener" aria-label="Open separately">↗</a></div>
 <section id="gallery" hidden aria-label="Time-lapses">
     <div id="galleryHeader"><span id="galleryTitle">Time-lapses</span><div id="galleryModes" role="group" aria-label="Gallery view"><button class="sb" id="gridMode" type="button" aria-pressed="true" title="Thumbnails">▦</button><button class="sb" id="listMode" type="button" aria-pressed="false" title="List">☰</button></div><button class="sb" id="refreshGallery" type="button" title="Refresh">↻</button><button class="sb" id="closeGallery" type="button" title="Close">✕</button></div>
+    <div id="deleteStatus" role="status" aria-live="polite" hidden></div>
     <div id="galleryList"><div id="galleryMessage">Loading…</div></div>
     <div id="movieView" hidden>
         <video id="moviePlayer" controls playsinline preload="metadata"></video>
         <div id="movieActions"><button class="sb" id="backMovie" type="button">←</button><span id="movieName"></span><a class="sb" id="movieDownload" download>Download</a></div>
     </div>
+    <div id="deleteConfirm" role="alertdialog" aria-modal="true" aria-labelledby="deleteConfirmTitle" aria-describedby="deleteConfirmName deleteConfirmBody" hidden>
+      <div id="deleteConfirmPanel">
+        <p id="deleteConfirmTitle"></p><p id="deleteConfirmName"></p><p id="deleteConfirmBody"></p>
+        <div id="deleteConfirmActions"><button type="button" class="sb" id="deleteCancel"></button><button type="button" class="sb" id="deleteAccept"></button></div>
+      </div>
+    </div>
 </section>
 <script>
 (() => {
 "use strict";
+// The installer enables native file deletion only for matching reviewed binaries.
+// Default remains read-only for unknown firmware.
+const VIDEO_DELETE_VERIFIED = false;
 
 const LANGUAGES = {
   "en": {
     "galleryView": "Gallery view",
     "thumbnails": "Thumbnails",
     "list": "List",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this time-lapse?",
+    "deleteBody": "The printer will delete the local video and its cover. This cannot be undone.",
+    "cancel": "Cancel",
+    "deleteIdle": "Available only when the printer is idle and the catalog is current.",
+    "deleteWorking": "Checking and deleting…",
+    "deleteDone": "Time-lapse deleted.",
+    "deleteUnconfirmed": "Deletion could not be verified. Refresh the gallery and check the file before trying again.",
+    "deleteInvalid": "This file cannot be safely deleted.",
     "light": "Light",
     "record": "Time-lapse",
     "gallery": "Time-lapses",
@@ -116,6 +148,15 @@ const LANGUAGES = {
     "galleryView": "Вид галереи",
     "thumbnails": "Миниатюры",
     "list": "Список",
+    "delete": "Удалить",
+    "deleteConfirm": "Удалить этот таймлапс?",
+    "deleteBody": "Принтер удалит локальное видео и его обложку. Отменить это действие нельзя.",
+    "cancel": "Отмена",
+    "deleteIdle": "Доступно только между печатями при актуальном каталоге.",
+    "deleteWorking": "Проверка и удаление…",
+    "deleteDone": "Таймлапс удалён.",
+    "deleteUnconfirmed": "Не удалось подтвердить удаление. Обновите галерею и проверьте файл перед повторной попыткой.",
+    "deleteInvalid": "Этот файл нельзя безопасно удалить.",
     "light": "Подсветка",
     "record": "Таймлапс",
     "gallery": "Таймлапсы",
@@ -151,6 +192,15 @@ const LANGUAGES = {
     "galleryView": "Vista de galería",
     "thumbnails": "Miniaturas",
     "list": "Lista",
+    "delete": "Eliminar",
+    "deleteConfirm": "¿Eliminar este timelapse?",
+    "deleteBody": "La impresora eliminará el video local y su portada. Esta acción no se puede deshacer.",
+    "cancel": "Cancelar",
+    "deleteIdle": "Disponible solo entre impresiones y con el catálogo actualizado.",
+    "deleteWorking": "Verificando y eliminando…",
+    "deleteDone": "Timelapse eliminado.",
+    "deleteUnconfirmed": "No se pudo confirmar el borrado. Actualizá la galería y verificá el archivo antes de volver a intentar.",
+    "deleteInvalid": "Este archivo no se puede eliminar de forma segura.",
     "light": "Luz",
     "record": "Timelapse",
     "gallery": "Timelapses",
@@ -222,6 +272,7 @@ let ws = null, connected = false, stopped = false, retryTimer = null, pollTimer 
 let light = null, recording = null, liveState = null, statusAt = 0;
 let pendingLight = null, pendingRecord = null, galleryTimer = null;
 let galleryReceived = false, galleryScrollTop = 0;
+let latestRows = [], deleteCandidate = null, deletePending = null, deleteTimer = null, deleteOpener = null;
 const safeIdle = () => liveState && Date.now()-statusAt < 12000 && ["standby","complete","cancelled"].includes(liveState.state) && !liveState.active && liveState.idle !== "Printing" && liveState.idle !== "printing";
 function refreshButtons() {
     lightButton.disabled = !connected || light === null || pendingLight !== null;
@@ -234,6 +285,13 @@ function refreshButtons() {
     const showCount = liveState && liveState.active && recording === 1 && Number.isFinite(liveState.count);
     captureCount.hidden = !showCount;
     if (showCount) captureCount.textContent = "● " + liveState.count + t.frames;
+    const canDelete = canDeleteNow();
+    for (const button of galleryList.querySelectorAll(".movieDelete")) {
+        button.disabled = !canDelete || button.dataset.valid !== "true";
+        button.title = button.dataset.valid !== "true" ? t.deleteInvalid : canDelete ? t.delete : t.deleteIdle;
+    }
+    byId("deleteAccept").disabled = !canDelete;
+    byId("refreshGallery").disabled = !!deletePending;
 }
 function send(method, params) {
     if (!connected || !ws || ws.readyState !== WebSocket.OPEN) return false;
@@ -242,6 +300,7 @@ function send(method, params) {
 function getList() {
     clearTimeout(galleryTimer);
     galleryReceived = false;
+    latestRows = [];
     galleryScrollTop = 0;
     galleryList.replaceChildren();
     const msg = document.createElement("div");
@@ -264,10 +323,12 @@ function onPayload(data) {
         recording = Number(data.videoElapse);
         if (pendingRecord !== null) { clearTimeout(pendingRecord); pendingRecord = null; }
     }
-    if (!gallery.hidden && Array.isArray(data.elapseVideoList)) {
+    if (Array.isArray(data.elapseVideoList) && (!gallery.hidden || deletePending)) {
         clearTimeout(galleryTimer);
         galleryReceived = true;
-        renderList(data.elapseVideoList);
+        latestRows = data.elapseVideoList;
+        if (!gallery.hidden) renderList(latestRows);
+        if (deletePending && deletePending.sent) verifyDeletion(latestRows);
     }
     refreshButtons();
 }
@@ -293,7 +354,10 @@ function connect() {
         connected = false;
         clearTimeout(pendingLight); clearTimeout(pendingRecord);
         pendingLight = pendingRecord = null;
+        galleryReceived = false; latestRows = [];
         light = recording = null; refreshButtons();
+        if (deleteCandidate) cancelDelete();
+        if (deletePending && !deletePending.sent) finishDeletion(t.deleteUnconfirmed);
         if (!stopped) retryTimer = setTimeout(connect, 3000);
     };
 }
@@ -312,8 +376,8 @@ async function poll() {
         liveState = {state:st.print_stats.state, active:st.virtual_sdcard.is_active,
                      idle:st.idle_timeout.state, count:Number(st.virtual_sdcard.klipper_capture_cnt)};
         statusAt = Date.now();
-    } catch (_) { liveState=null; }
-    refreshButtons();
+    } catch (_) { liveState=null; refreshButtons(); return false; }
+    refreshButtons(); return true;
 }
 recordButton.onclick = async () => {
     if (recordButton.disabled) return;
@@ -327,15 +391,126 @@ recordButton.onclick = async () => {
 };
 function media(item, kind) {
     const fallback = String(item.id || "");
-    const src = kind === "video" ? (item.videoname || item.video || fallback+".mp4") : (item.cover || fallback+".png");
+    const src = kind === "video" ? (item.video || item.videoname || fallback+".mp4") : (item.cover || fallback+".png");
     const leaf = String(src).split("/").pop();
     const pattern = kind === "video" ? /^\d+\.mp4$/ : /^\d+\.png$/;
     return pattern.test(leaf) ? "/striark-media/"+kind+"/"+leaf : null;
 }
 function caption(item) {
+    // Native rename changes videoname in the catalog, not the MP4 path.
+    const actual = typeof item.video === "string" ? item.video.split("/").pop() : "";
+    if (actual && typeof item.videoname === "string" && item.videoname && item.videoname !== actual &&
+        !/[\/\\\x00-\x1f]/.test(item.videoname)) return item.videoname.replace(/\.mp4$/i,"");
     return String(item.gcodename || item.name || item.videoname || t.record).split("/").pop().replace(/\.gcode$/i,"");
 }
 function downloadName(item) { return (caption(item).replace(/[<>:"/\\|?*\x00-\x1f]/g,"_").slice(0,120) || "timelapse")+".mp4"; }
+// Only use the exact catalog path; never construct a path for deletion.
+function deleteTarget(item) {
+    if (!item || typeof item.video !== "string") return null;
+    const match = /^\/mnt\/UDISK\/creality\/userdata\/delay_image\/video\/([0-9]{1,20})\.mp4$/.exec(item.video);
+    if (!match || item.video !== "/mnt/UDISK/creality/userdata/delay_image/video/"+match[1]+".mp4") return null;
+    if (item.cover != null && item.cover !== "" &&
+        item.cover !== "/mnt/UDISK/creality/userdata/delay_image/cover/"+match[1]+".png") return null;
+    const printId = item.printId == null ? "" : item.printId;
+    if (typeof printId !== "string" || printId.length>128 || /[^A-Za-z0-9_-]/.test(printId)) return null;
+    return {file:item.video, printId, videoUrl:"/striark-media/video/"+match[1]+".mp4",
+            coverUrl:item.cover ? "/striark-media/cover/"+match[1]+".png" : null};
+}
+function canDeleteNow() {
+    return VIDEO_DELETE_VERIFIED && connected && galleryReceived && !deletePending && safeIdle() &&
+        liveState.active === false && ["idle","ready"].includes(String(liveState.idle).toLowerCase());
+}
+function targetStillListed(target) {
+    const matches = latestRows.filter(item=>item && item.video===target.file);
+    if (matches.length!==1) return false;
+    const now=deleteTarget(matches[0]);
+    return now && now.printId===target.printId && now.coverUrl===target.coverUrl;
+}
+function deleteStatus(message) {
+    const node=byId("deleteStatus"); node.textContent=message; node.hidden=!message;
+}
+function requestDelete(item, opener) {
+    const target=deleteTarget(item);
+    if (!canDeleteNow() || !target || !targetStillListed(target)) return;
+    deleteCandidate=target; deleteOpener=opener;
+    byId("deleteConfirmName").textContent=caption(item)+" · "+String(item.dateTime||"").slice(0,16);
+    byId("deleteConfirm").hidden=false;
+    byId("deleteCancel").focus();
+}
+function cancelDelete() {
+    deleteCandidate=null; byId("deleteConfirm").hidden=true;
+    if (deleteOpener && deleteOpener.isConnected) deleteOpener.focus();
+    deleteOpener=null;
+}
+function finishDeletion(message) {
+    clearTimeout(deleteTimer); deleteTimer=null; deletePending=null;
+    if (message===t.deleteUnconfirmed) galleryReceived=false;
+    deleteStatus(message); refreshButtons();
+}
+async function confirmDeletion() {
+    const target=deleteCandidate;
+    if (!target || !canDeleteNow() || !targetStillListed(target)) { cancelDelete(); return; }
+    cancelDelete();
+    const operation={target,sent:false,checking:false,deadline:0};
+    deletePending=operation;
+    deleteStatus(t.deleteWorking); refreshButtons();
+    // Refresh printer state immediately before the only destructive request.
+    let guardTimer;
+    const fresh=await Promise.race([poll(),new Promise(resolve=>{ guardTimer=setTimeout(()=>resolve(false),5000); })]);
+    clearTimeout(guardTimer);
+    if (deletePending!==operation) return;
+    if (!fresh || gallery.hidden || !connected || !galleryReceived || !safeIdle() || liveState.active!==false ||
+        !["idle","ready"].includes(String(liveState.idle).toLowerCase()) || !targetStillListed(target)) {
+        finishDeletion(t.deleteUnconfirmed); return;
+    }
+    if (!send("set",{ctrlVideoFiles:{cmd:"remove",printId:target.printId,file:target.file}})) {
+        finishDeletion(t.deleteUnconfirmed); return;
+    }
+    operation.sent=true;
+    operation.deadline=Date.now()+15000;
+    scheduleDeleteCheck(operation);
+}
+function scheduleDeleteCheck(operation) {
+    clearTimeout(deleteTimer);
+    if (deletePending!==operation) return;
+    if (Date.now()>=operation.deadline) {
+        finishDeletion(t.deleteUnconfirmed); return;
+    }
+    send("get",{reqElapseVideoList:1});
+    deleteTimer=setTimeout(()=>scheduleDeleteCheck(operation),1000);
+}
+async function verifyDeletion(rows) {
+    const operation=deletePending;
+    if (!operation || !operation.sent || operation.checking || rows.some(item=>item && item.video===operation.target.file)) return;
+    operation.checking=true;
+    try {
+        // The native server can remove the catalog entry even if filesystem rm failed.
+        // Confirm both the catalog and HTTP media routes, without accepting a cached response.
+        const urls=[operation.target.videoUrl,operation.target.coverUrl].filter(Boolean);
+        const outcomes=await Promise.all(urls.map(async url=>{
+            const response=await fetch(url+"?check="+Date.now(),{method:"HEAD",cache:"no-store",
+                signal:typeof AbortSignal!=="undefined" && typeof AbortSignal.timeout==="function" ? AbortSignal.timeout(3500) : undefined});
+            return response.status===404 || response.status===410;
+        }));
+        if (deletePending===operation && galleryReceived && outcomes.every(Boolean) &&
+            !latestRows.some(item=>item && item.video===operation.target.file)) finishDeletion(t.deleteDone);
+    } catch (_) {} finally { operation.checking=false; }
+}
+byId("deleteConfirmTitle").textContent=t.deleteConfirm;
+byId("deleteConfirmBody").textContent=t.deleteBody;
+byId("deleteCancel").textContent=t.cancel;
+byId("deleteAccept").textContent=t.delete;
+byId("deleteCancel").onclick=cancelDelete;
+byId("deleteAccept").onclick=confirmDeletion;
+function makeDeleteButton(item) {
+    const button=document.createElement("button");
+    button.type="button"; button.className="sb movieDelete";
+    button.dataset.valid=String(!!deleteTarget(item)); button.disabled=true;
+    button.setAttribute("aria-label",t.delete+" "+caption(item));
+    button.textContent="🗑︎";
+    button.onclick=()=>requestDelete(item,button);
+    return button;
+}
 function stopMovie() {
     const wasPlaying = !movieView.hidden;
     player.pause(); player.removeAttribute("src"); player.load();
@@ -375,16 +550,27 @@ function renderList(list) {
         const actions=document.createElement("div"); actions.className="movieActions";
         const download=document.createElement("a"); download.className="sb movieDownload"; download.href=media(item,"video"); download.download=downloadName(item); download.title=t.download; download.setAttribute("aria-label",t.download+" "+caption(item)); download.textContent="↓";
         const downloadLabel=document.createElement("span"); downloadLabel.className="movieDownloadLabel"; downloadLabel.textContent=t.download; download.append(downloadLabel);
-        actions.append(download); card.append(preview,details,actions); fragment.append(card);
+        actions.append(download); if (VIDEO_DELETE_VERIFIED) actions.append(makeDeleteButton(item)); card.append(preview,details,actions); fragment.append(card);
     }
     galleryList.replaceChildren(fragment);
     galleryList.scrollTop=scrollTop;
 }
 byId("galleryButton").onclick=()=>{ gallery.hidden=false; stopMovie(); getList(); };
-byId("closeGallery").onclick=()=>{ stopMovie(); gallery.hidden=true; clearTimeout(galleryTimer); };
+byId("closeGallery").onclick=()=>{ cancelDelete(); stopMovie(); gallery.hidden=true; clearTimeout(galleryTimer); };
 byId("refreshGallery").onclick=()=>{ stopMovie(); getList(); };
 byId("backMovie").onclick=stopMovie;
-addEventListener("keydown", e=>{ if(e.key==="Escape"&&!gallery.hidden) byId("closeGallery").click(); });
+addEventListener("keydown", e=>{
+    if (!byId("deleteConfirm").hidden) {
+        if(e.key==="Escape"){ e.preventDefault(); cancelDelete(); }
+        if(e.key==="Tab"){
+            e.preventDefault();
+            const cancel=byId("deleteCancel"), accept=byId("deleteAccept");
+            if (!accept.disabled && document.activeElement===cancel) accept.focus(); else cancel.focus();
+        }
+        return;
+    }
+    if(e.key==="Escape"&&!gallery.hidden) byId("closeGallery").click();
+});
 // Reuse vendor negotiation, but allow a user gesture and make stuck video visible.
 live.muted=true; live.autoplay=true; live.playsInline=true;
 const notice = byId("videoNotice");
@@ -407,7 +593,7 @@ try {
 setTimeout(()=>{if(!alive())noticeLive(t.notStarted);},8000);
 let polling=false;
 async function tick(){if(polling)return; polling=true; try{await poll();}finally{polling=false;}}
-addEventListener("pagehide",()=>{stopped=true; clearTimeout(retryTimer); clearInterval(pollTimer); clearTimeout(galleryTimer); if(ws)ws.close(); player.pause(); });
+addEventListener("pagehide",()=>{stopped=true; clearTimeout(retryTimer); clearInterval(pollTimer); clearTimeout(galleryTimer); clearTimeout(deleteTimer); if(ws)ws.close(); player.pause(); });
 connect(); tick(); pollTimer=setInterval(tick,4000);
 })();
 </script>

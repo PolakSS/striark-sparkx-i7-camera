@@ -12,17 +12,21 @@ Extensión local de cámara y timelapses para **Creality SPARKX i7**, pensada pa
 | --- | --- |
 | [![Galería de timelapses (español)](docs/screenshots/gallery-es.webp)](docs/screenshots/gallery-es.webp) | [![Reproducción y descarga de MP4 (español)](docs/screenshots/playback-es.webp)](docs/screenshots/playback-es.webp) |
 
-**Estado: v1.2.0-beta.2 — actualización de galería, pendiente de validación en hardware.** Los resultados de hardware descritos abajo corresponden a v1.2.0-beta.1 y anteriores. La interfaz anterior v1.1.1, los controles nativos de timelapse y las rutas de video fueron probados en una SPARKX i7 real con firmware **1.1.5.10**, incluida una impresión desde OrcaSlicer 2.5.4 que produjo un MP4. La actualización desde v1.1.1 a esta beta pública y la reversión a la versión anterior se probaron correctamente en esa impresora física, sin reiniciar Moonraker ni recargar nginx. En esa misma impresora también se probó el método recomendado por SSH y ZIP con Python 3.9.12 incorporado, sin Git ni unzip: descarga, extracción, comprobación previa, cambio del registro de la cámara al español, verificación de multimedia y reversión correctos. No se reiniciaron servicios. Todavía no se probó una instalación limpia con la configuración original del firmware. No se probaron otros firmwares, plataformas ni modelos. Hacé una copia de seguridad y ejecutá primero la comprobación.
+**Estado: v1.2.0-beta.3 — versión preliminar del borrado nativo de videos, pendiente de validación en hardware.** Los resultados de hardware descritos abajo corresponden a v1.2.0-beta.1 y anteriores. La interfaz anterior v1.1.1, los controles nativos de timelapse y las rutas de video fueron probados en una SPARKX i7 real con firmware **1.1.5.10**, incluida una impresión desde OrcaSlicer 2.5.4 que produjo un MP4. La actualización desde v1.1.1 a esta beta pública y la reversión a la versión anterior se probaron correctamente en esa impresora física, sin reiniciar Moonraker ni recargar nginx. En esa misma impresora también se probó el método recomendado por SSH y ZIP con Python 3.9.12 incorporado, sin Git ni unzip: descarga, extracción, comprobación previa, cambio del registro de la cámara al español, verificación de multimedia y reversión correctos. No se reiniciaron servicios. Todavía no se probó una instalación limpia con la configuración original del firmware. No se probaron otros firmwares, plataformas ni modelos. Hacé una copia de seguridad y ejecutá primero la comprobación.
 
 ## Funciones
 
 - Video WebRTC con proporciones conservadas, reproducción manual, recarga y apertura en otra ventana.
 - Control nativo de la luz y activación de timelapse entre impresiones.
 - Contador de capturas durante la impresión cuando el Moonraker de la impresora lo admite.
-- Galería local con miniaturas desplazables o lista compacta (recuerda la vista), nombres, fecha, duración, tamaño, reproducción y descarga de cada MP4. Todavía no permite borrar archivos.
+- Galería local con miniaturas desplazables o lista compacta (recuerda la vista), nombres, fecha, duración, tamaño, reproducción y descarga de cada MP4. El borrado individual con confirmación y verificación solo está disponible con el par de binarios revisado y entre impresiones.
 - Interfaz en español, inglés y ruso; selección automática o explícita de idioma.
 - Instalación con comprobaciones de compatibilidad, copias de seguridad y reversión.
 - Sin procesos adicionales de grabación ni paquetes nuevos en la impresora. No hace falta una cuenta de Creality Cloud para los controles locales añadidos.
+
+
+### Eliminar un timelapse
+La papelera está disponible en ambas vistas si web-server y master-server del firmware instalado coinciden con las huellas revisadas. Seleccioná un video guardado y confirmá el nombre y la fecha. El comando nativo de la impresora elimina el MP4 local y su portada, actualiza el catálogo, y la interfaz verifica el catálogo y las rutas multimedia. No modifica directamente el catálogo ni los archivos. La reversión del instalador no recupera los timelapses borrados: descargá los videos que quieras conservar. No se afirma ni se verificó el borrado en la nube. Si no se confirma, actualizá la galería y verificá el video antes de repetir. Volvé a ejecutar el instalador después de cambiar el firmware. El protocolo se confirmó mediante análisis sin conexión; esta beta aún no fue probada en una impresora física.
 
 ## Antes de instalar
 

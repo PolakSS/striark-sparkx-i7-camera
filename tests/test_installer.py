@@ -61,6 +61,28 @@ class StructuralTests(unittest.TestCase):
                 for i,js in enumerate(re.findall(r"<script>(.*?)</script>",html,re.S)):
                     f=Path(tmp)/(str(i)+".js"); f.write_text(js,encoding="utf-8")
                     subprocess.run(["node","--check",str(f)],check=True)
+    @unittest.skipUnless(shutil.which("node"),"Node.js not installed")
+    def test_native_video_delete_ui(self):
+        subprocess.run(["node",str(ROOT/"tests"/"test_video_delete.cjs")],check=True)
+
+    def test_video_deletion_fingerprint_gate(self):
+        import hashlib
+        marker=remote.DELETE_MARKER
+        with tempfile.TemporaryDirectory() as tmp:
+            web=Path(tmp)/"web-server"; master=Path(tmp)/"master-server"
+            web.write_bytes(b"synthetic web"); master.write_bytes(b"synthetic master")
+            sigs={p:hashlib.sha256(p.read_bytes()).hexdigest() for p in (web,master)}
+            with patch.object(remote,"VIDEO_DELETE_SIGNATURES",sigs):
+                html,enabled=remote.configure_video_delete(marker)
+                self.assertTrue(enabled)
+                self.assertIn("const VIDEO_DELETE_VERIFIED = true;",html)
+                master.write_bytes(b"unrecognized")
+                self.assertEqual(remote.configure_video_delete(marker),(marker,False))
+                master.unlink()
+                self.assertEqual(remote.configure_video_delete(marker),(marker,False))
+                with self.assertRaises(RuntimeError):
+                    remote.configure_video_delete("unknown page")
+
     def test_reject_unrecognized_page(self):
         with self.assertRaises(RuntimeError):
             installer.build_page(VENDOR_FIXTURE.replace("el.controls = true;","el.controls = false;"),"")
@@ -250,7 +272,7 @@ class TransactionTests(unittest.TestCase):
     def test_previous_beta_backup_compatibility(self):
         remote.transaction(self.before,None,self.after,self.cam,True)
         backup=next(self.backups.iterdir())
-        legacy=backup.with_name(backup.name.replace("beta.2","beta.1"))
+        legacy=backup.with_name(backup.name.replace(remote.VERSION,"1.2.0-beta.1"))
         backup.rename(legacy)
         manifest_path=legacy/"manifest.json"
         manifest=json.loads(manifest_path.read_text())

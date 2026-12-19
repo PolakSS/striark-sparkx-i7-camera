@@ -12,17 +12,21 @@ A local camera and time-lapse extension for **Creality SPARKX i7**, designed for
 | --- | --- |
 | [![Time-lapse gallery (Russian UI)](docs/screenshots/gallery-ru.webp)](docs/screenshots/gallery-ru.webp) | [![MP4 playback and download (Spanish UI)](docs/screenshots/playback-es.webp)](docs/screenshots/playback-es.webp) |
 
-**Status: v1.2.0-beta.2 — gallery update, pending hardware validation.** The hardware results below refer to v1.2.0-beta.1 and earlier. The earlier v1.1.1 interface, native time-lapse APIs and media routes were tested on a real SPARKX i7 running firmware **1.1.5.10**, including an OrcaSlicer 2.5.4 print that produced an MP4. The public beta successfully upgraded v1.1.1 and rolled back to the previous version on that physical printer; both operations completed without restarting Moonraker or reloading nginx. The recommended SSH-only ZIP workflow was also tested on the same printer with its built-in Python 3.9.12, without Git or unzip: download, extraction, preflight, a camera-language registration change to Spanish, media verification and rollback all succeeded. No services were restarted. A fresh installation on a printer with the original firmware configuration has not yet been tested. Other firmware, platforms and printers are unverified. Back up and use the preflight first.
+**Status: v1.2.0-beta.3 — native video deletion preview, pending hardware validation.** The hardware results below refer to v1.2.0-beta.1 and earlier. The earlier v1.1.1 interface, native time-lapse APIs and media routes were tested on a real SPARKX i7 running firmware **1.1.5.10**, including an OrcaSlicer 2.5.4 print that produced an MP4. The public beta successfully upgraded v1.1.1 and rolled back to the previous version on that physical printer; both operations completed without restarting Moonraker or reloading nginx. The recommended SSH-only ZIP workflow was also tested on the same printer with its built-in Python 3.9.12, without Git or unzip: download, extraction, preflight, a camera-language registration change to Spanish, media verification and rollback all succeeded. No services were restarted. A fresh installation on a printer with the original firmware configuration has not yet been tested. Other firmware, platforms and printers are unverified. Back up and use the preflight first.
 
 ## Features
 
 - Live WebRTC camera with aspect-ratio preservation, explicit playback/retry and a separate-window link.
 - Native LED light control and time-lapse preference (change between prints).
 - Capture counter during printing, when supported by the printer's Moonraker.
-- Local gallery with scrollable thumbnails or a compact list (remembers your view), filenames, date, duration, file size, MP4 playback and per-video downloads. File deletion is not yet supported.
+- Local gallery with scrollable thumbnails or a compact list (remembers your view), filenames, date, duration, file size, MP4 playback and per-video downloads. Single-video deletion with explicit confirmation and verification is available only with the reviewed native binary pair and while the printer is idle.
 - English, Russian and Spanish UI; automatic browser-language selection or explicit language.
 - Guarded installer, compatibility signatures, persistent backups and a verified rollback path.
 - No additional recording process or package installation on the printer. No Creality Cloud account is required for the added local controls.
+
+
+### Deleting a time-lapse
+The trash button is available in both gallery layouts only if the installed firmware's web-server and master-server match the reviewed fingerprints. Select a saved video and confirm its name/date. The printer's native command deletes the local MP4 and cover and updates the catalog; the UI then checks the refreshed catalog and media routes. It does not directly modify the catalog or filesystem. Deletion cannot be undone by the installer rollback; download any video you wish to keep. No cloud deletion is advertised or verified. If deletion is unconfirmed, refresh and inspect the video before repeating. Re-run the installer after firmware changes. Native protocol was established by offline analysis; this beta has not yet been tested on a physical printer.
 
 ## Before installing
 

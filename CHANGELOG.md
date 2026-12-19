@@ -1,5 +1,13 @@
 # Changelog / История изменений / Cambios
 
+## 1.2.0-beta.3 — Native video deletion / Штатное удаление видео / Borrado nativo de videos
+
+**EN:** Single-video deletion from both gallery views via the reviewed native Creality protocol, gated by matching native binary fingerprints, explicit confirmation, and a fresh idle check. The UI verifies the updated catalog and missing media files rather than assuming success. Playback also uses the physical video path for native-renamed entries. No vendor binaries are distributed. Hardware validation pending.
+
+**RU:** Удаление выбранного таймлапса из обоих видов галереи через изученный штатный протокол Creality. Условия: совпадение контрольных сумм системных бинарников, явное подтверждение и свежая проверка простоя. Интерфейс проверяет каталог и отсутствие медиафайлов. Воспроизведение переименованных штатными средствами видео использует физический путь. Бинарники прошивки не распространяются. Проверка на принтере предстоит.
+
+**ES:** Borrado individual desde ambas vistas mediante el protocolo nativo de Creality revisado, condicionado a huellas de binarios coincidentes, confirmación explícita y comprobación reciente de inactividad. La interfaz verifica el catálogo actualizado y la ausencia de los archivos. La reproducción de entradas renombradas usa la ruta física. No se distribuyen binarios del firmware. Pendiente de validación en hardware.
+
 ## 1.2.0-beta.2 — Gallery / Галерея / Galería
 
 **EN:** Scrollable thumbnails at a consistent size, compact list mode, remembered view, visible dates and sizes, preserved playback and downloads. File deletion remains pending verification of the native Creality protocol. Hardware validation pending.

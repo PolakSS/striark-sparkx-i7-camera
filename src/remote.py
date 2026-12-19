@@ -16,8 +16,27 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "1.2.0-beta.2"
+VERSION = "1.2.0-beta.3"
 NAME = "SPARKX i7 Camera"
+# Reviewed local firmware fingerprints, not firmware or private printer data.
+VIDEO_DELETE_SIGNATURES = {
+    Path("/usr/bin/web-server"): "27dc21dee771a55c153329efb8ed78165ed63c430f1abad4ae4aa7b8f37ef056",
+    Path("/usr/bin/master-server"): "289a31c0d36c1fdaf2203c09ebfe2cbed21300f4eb4fd0f76fea7333ead3b572",
+}
+DELETE_MARKER = "const VIDEO_DELETE_VERIFIED = false;"
+
+def configure_video_delete(html):
+    if html.count(DELETE_MARKER) != 1:
+        raise RuntimeError("Expected exactly one video deletion safety marker.")
+    try:
+        enabled = all(hashlib.sha256(path.read_bytes()).hexdigest() == expected
+                      for path, expected in VIDEO_DELETE_SIGNATURES.items())
+    except OSError:
+        enabled = False
+    if enabled:
+        html = html.replace(DELETE_MARKER, "const VIDEO_DELETE_VERIFIED = true;")
+    return html, enabled
+
 CONF = Path("/etc/nginx/nginx.conf")
 WEBCAM = Path("/usr/share/moonraker/components/webcam.py")
 PAGE = Path("/usr/share/fluidd/striark-camera.html")
@@ -289,7 +308,7 @@ def transaction(before,before_cam,after,after_cam,verify):
     print("Rollback ID:",backup.name,flush=True)
 
 def read_backup(name):
-    if not re.fullmatch(r"camera-1\.2\.0-beta\.[12]-[0-9]{8}-[0-9]{6}-[0-9]{6}",name):
+    if not re.fullmatch(r"camera-1\.2\.0-beta\.[123]-[0-9]{8}-[0-9]{6}-[0-9]{6}",name):
         raise RuntimeError("Provide an exact v1.2 backup ID, not a path.")
     directory=BACKUPS/name
     # Never follow a backup directory outside the backup root.
@@ -338,7 +357,9 @@ def main():
     after["nginx.conf"]=build_conf(before["nginx.conf"].decode("utf-8")).encode()
     after["webcam.py"]=build_webcam(before["webcam.py"].decode("utf-8")).encode()
     compile(after["webcam.py"],str(WEBCAM),"exec")
-    after["striark-camera.html"]=HTML.encode("utf-8")
+    html, delete_enabled=configure_video_delete(HTML)
+    after["striark-camera.html"]=html.encode("utf-8")
+    print("Native video deletion:", "enabled (reviewed binaries)" if delete_enabled else "disabled (unrecognized binaries)", flush=True)
     after_cam=desired_camera(before_entry)
     print("Known firmware layout and camera signatures verified.",flush=True)
     print("Known hardware test: SPARKX i7 firmware 1.1.5.10 (earlier v1.1.1). Other firmware unverified.",flush=True)

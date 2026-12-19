@@ -10,7 +10,7 @@
 - Never bypass root authentication or include a default printer password. Require an explicit printer IPv4 address and authorized SSH access.
 - Do not install, remove, restart services or change recording preferences while a printer is printing. Do not send or modify motion/heater G-code for the camera integration.
 - Treat unknown firmware, paths, signatures or unrelated camera names as incompatibility. No force flag that skips safety checks.
-- Preserve other webcam entries and do not edit native recording preferences directly. The UI reads and writes only the supported light and time-lapse keys, with a print-idle guard for recording.
+- Preserve other webcam entries and do not edit native recording preferences directly. The UI reads and writes only supported light and time-lapse keys. Native single-video deletion is allowed only after explicit confirmation and a fresh print-idle check, with matching reviewed web-server and master-server binary hashes at install time, an exact catalog path under the media directory, and read-only post-action verification. Never guess commands, delete files directly or edit the native catalog.
 - Keep backups on the printer and verify hashes before rollback. Restore on failure and report if restoration fails. Keep service restarts minimal.
 - Media URLs allow only numeric MP4 or PNG names from the documented media directories. Never expose config, logs, account data, print files or arbitrary path reads. Do not port-forward printer APIs.
 - Never commit real printer IP addresses, serial numbers, SSH keys, logs, G-code, print history, vendor code, or printer backups. Tests and screenshots use synthetic data.

@@ -18,6 +18,8 @@
 | Direct Git clone on the printer; first install using `--on-printer` on factory configuration | Not tested. |
 | Offline CI for direct SSH mode (17 tests) | Passed on Ubuntu/Python 3.8 and 3.12 and Windows/Python 3.12. |
 | v1.2.0-beta.2 gallery layout, compact list, persistence and playback navigation | Offline installer/JavaScript checks passed. Optional synthetic browser regression in tests/test_gallery_browser.cjs; rendering and physical printer validation pending. |
+| v1.2.0-beta.3 native deletion protocol | Offline analysis of the locally supplied native binaries confirms matching the full video path, deleting MP4 and cover, and updating the catalog. No physical deletion has been performed. |
+| v1.2.0-beta.3 deletion guards and results | Offline synthetic tests cover firmware fingerprint gating, catalog paths, confirmation, current idle status, one mutation, media/catalog verification and timeout. Browser and physical printer validation pending. |
 | Other firmware versions, printers and client OS versions | Not tested. |
 
 EN: Publish real screenshots only after checking that no private settings, network details, identifying account names or serial numbers are visible. Label the software version and hardware actually used.
