@@ -17,6 +17,7 @@
 | v1.2.0-beta.1 Spanish UI: gallery and MP4 playback | Maintainer screenshots confirm the gallery, playback and Spanish download button. Full localized UI/function verification remains pending. |
 | Direct Git clone on the printer; first install using `--on-printer` on factory configuration | Not tested. |
 | Offline CI for direct SSH mode (17 tests) | Passed on Ubuntu/Python 3.8 and 3.12 and Windows/Python 3.12. |
+| v1.2.0-beta.2 gallery layout, compact list, persistence and playback navigation | Offline installer/JavaScript checks passed. Optional synthetic browser regression in tests/test_gallery_browser.cjs; rendering and physical printer validation pending. |
 | Other firmware versions, printers and client OS versions | Not tested. |
 
 EN: Publish real screenshots only after checking that no private settings, network details, identifying account names or serial numbers are visible. Label the software version and hardware actually used.

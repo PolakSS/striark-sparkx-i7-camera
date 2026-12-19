@@ -1,5 +1,13 @@
 # Changelog / История изменений / Cambios
 
+## 1.2.0-beta.2 — Gallery / Галерея / Galería
+
+**EN:** Scrollable thumbnails at a consistent size, compact list mode, remembered view, visible dates and sizes, preserved playback and downloads. File deletion remains pending verification of the native Creality protocol. Hardware validation pending.
+
+**RU:** Прокручиваемая сетка без сжатия карточек, компактный список, сохранение выбранного вида, видимые даты и размеры, сохранены воспроизведение и скачивание. Удаление файлов отложено до проверки штатного протокола Creality. Проверка на принтере предстоит.
+
+**ES:** Miniaturas desplazables sin comprimir tarjetas, modo de lista compacto, vista recordada, fechas y tamaños visibles, reproducción y descargas conservadas. El borrado queda pendiente de verificar el protocolo nativo de Creality. Falta la validación en hardware.
+
 ## 1.2.0-beta.1 — First public preview / Первая публичная бета / Primera beta pública
 
 **EN:** Standalone installer for known legacy webcam and nginx signatures; upgrade path for v1.0/v1.1.x; explicit IP; English, Russian and Spanish interface and guides; private transaction backups and guarded rollback; synthetic offline tests. Fresh hardware installation of this version is not yet validated.

@@ -16,7 +16,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "1.2.0-beta.1"
+VERSION = "1.2.0-beta.2"
 NAME = "SPARKX i7 Camera"
 CONF = Path("/etc/nginx/nginx.conf")
 WEBCAM = Path("/usr/share/moonraker/components/webcam.py")
@@ -289,7 +289,7 @@ def transaction(before,before_cam,after,after_cam,verify):
     print("Rollback ID:",backup.name,flush=True)
 
 def read_backup(name):
-    if not re.fullmatch(r"camera-1\.2\.0-beta\.1-[0-9]{8}-[0-9]{6}-[0-9]{6}",name):
+    if not re.fullmatch(r"camera-1\.2\.0-beta\.[12]-[0-9]{8}-[0-9]{6}-[0-9]{6}",name):
         raise RuntimeError("Provide an exact v1.2 backup ID, not a path.")
     directory=BACKUPS/name
     # Never follow a backup directory outside the backup root.

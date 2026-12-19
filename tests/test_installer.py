@@ -247,6 +247,19 @@ class TransactionTests(unittest.TestCase):
         remote.restart_moonraker.assert_not_called()
         remote.reload_nginx.assert_not_called()
 
+    def test_previous_beta_backup_compatibility(self):
+        remote.transaction(self.before,None,self.after,self.cam,True)
+        backup=next(self.backups.iterdir())
+        legacy=backup.with_name(backup.name.replace("beta.2","beta.1"))
+        backup.rename(legacy)
+        manifest_path=legacy/"manifest.json"
+        manifest=json.loads(manifest_path.read_text())
+        manifest["version"]="1.2.0-beta.1"
+        manifest_path.write_text(json.dumps(manifest))
+        remote.read_backup(legacy.name)
+        with self.assertRaises(RuntimeError):
+            remote.read_backup(legacy.name.replace("beta.1","beta.9"))
+
     def test_tampered_backup_refused(self):
         remote.transaction(self.before,None,self.after,self.cam,True)
         backup=next(self.backups.iterdir())

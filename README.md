@@ -12,14 +12,14 @@ A local camera and time-lapse extension for **Creality SPARKX i7**, designed for
 | --- | --- |
 | [![Time-lapse gallery (Russian UI)](docs/screenshots/gallery-ru.webp)](docs/screenshots/gallery-ru.webp) | [![MP4 playback and download (Spanish UI)](docs/screenshots/playback-es.webp)](docs/screenshots/playback-es.webp) |
 
-**Status: v1.2.0-beta.1 — first public preview.** The earlier v1.1.1 interface, native time-lapse APIs and media routes were tested on a real SPARKX i7 running firmware **1.1.5.10**, including an OrcaSlicer 2.5.4 print that produced an MP4. The public beta successfully upgraded v1.1.1 and rolled back to the previous version on that physical printer; both operations completed without restarting Moonraker or reloading nginx. The recommended SSH-only ZIP workflow was also tested on the same printer with its built-in Python 3.9.12, without Git or unzip: download, extraction, preflight, a camera-language registration change to Spanish, media verification and rollback all succeeded. No services were restarted. A fresh installation on a printer with the original firmware configuration has not yet been tested. Other firmware, platforms and printers are unverified. Back up and use the preflight first.
+**Status: v1.2.0-beta.2 — gallery update, pending hardware validation.** The hardware results below refer to v1.2.0-beta.1 and earlier. The earlier v1.1.1 interface, native time-lapse APIs and media routes were tested on a real SPARKX i7 running firmware **1.1.5.10**, including an OrcaSlicer 2.5.4 print that produced an MP4. The public beta successfully upgraded v1.1.1 and rolled back to the previous version on that physical printer; both operations completed without restarting Moonraker or reloading nginx. The recommended SSH-only ZIP workflow was also tested on the same printer with its built-in Python 3.9.12, without Git or unzip: download, extraction, preflight, a camera-language registration change to Spanish, media verification and rollback all succeeded. No services were restarted. A fresh installation on a printer with the original firmware configuration has not yet been tested. Other firmware, platforms and printers are unverified. Back up and use the preflight first.
 
 ## Features
 
 - Live WebRTC camera with aspect-ratio preservation, explicit playback/retry and a separate-window link.
 - Native LED light control and time-lapse preference (change between prints).
 - Capture counter during printing, when supported by the printer's Moonraker.
-- Local gallery with covers, filenames, duration, file size, MP4 playback and downloads.
+- Local gallery with scrollable thumbnails or a compact list (remembers your view), filenames, date, duration, file size, MP4 playback and per-video downloads. File deletion is not yet supported.
 - English, Russian and Spanish UI; automatic browser-language selection or explicit language.
 - Guarded installer, compatibility signatures, persistent backups and a verified rollback path.
 - No additional recording process or package installation on the printer. No Creality Cloud account is required for the added local controls.

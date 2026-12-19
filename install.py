@@ -10,7 +10,7 @@ import subprocess
 import sys
 import urllib.request
 
-VERSION = "1.2.0-beta.1"
+VERSION = "1.2.0-beta.2"
 ROOT=Path(__file__).resolve().parent
 OPENER=urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
